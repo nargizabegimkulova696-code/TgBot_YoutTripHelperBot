@@ -12,7 +12,7 @@ import java.util.List;
  */
 public class KeyboardFactory {
     /**
-     * Метод создает список, состоящий из доступных пользователю категорий
+     * Метод создает список, состоящий из доступных пользователю категорий или тегов
      * @param state - по состоянию пользователя определяется какой список категорий ему доступен на текущем
      *              уровне диалога с ботом
      */
@@ -29,6 +29,7 @@ public class KeyboardFactory {
                 add(keyboard, "еда", "cat:food");
                 add(keyboard, "культура", "cat:culture");
                 add(keyboard, "развлечения", "cat:attractions");
+                add(keyboard, "избранное", "cat:favourites");
             }
 
             case CATEGORY_ABOUT_CITY -> {
@@ -36,6 +37,7 @@ public class KeyboardFactory {
                 add(keyboard, "еда", "cat:food");
                 add(keyboard, "культура", "cat:culture");
                 add(keyboard, "развлечения", "cat:attractions");
+                add(keyboard, "избранное", "cat:favourites");
             }
 
             case CATEGORY_WEATHER -> {
@@ -43,6 +45,7 @@ public class KeyboardFactory {
                 add(keyboard, "еда", "cat:food");
                 add(keyboard, "культура", "cat:culture");
                 add(keyboard, "развлечения", "cat:attractions");
+                add(keyboard, "избранное", "cat:favourites");
             }
 
             case CATEGORY_FOOD -> {
@@ -75,15 +78,18 @@ public class KeyboardFactory {
     }
 
     /**
-     * Кнопки под страницей мест: "ещё" - если есть следующая страница,
+     * Кнопки под страницей мест: "далее" - если есть следующая страница,
      * "назад" - на предыдущую страницу, а с первой страницы - к выбору тега
-     *
+     * "добавить место" - добавить место в общий список мест
+     * "редактировать и удалить место" - если пользователь добавлял места в общий список
+     * "добавить в избранное" - пользователь может добавить место из общего списка мест в избранное
      * @param tag  тег, места которого показаны
      * @param page показанная страница
      */
-    public List<List<Button>> buildPage(String tag, Page<?> page, boolean flag) {
+    public List<List<Button>> pageBuild(String tag, Page<?> page, boolean flag) {
         List<List<Button>> keyboard = new ArrayList<>();
 
+        add(keyboard, "добавить в избранное", "com:add_favourites");
         add(keyboard, "добавить место", "com:add_place");
 
         if (flag) {
@@ -108,7 +114,7 @@ public class KeyboardFactory {
      * Клавиатура для выбора сохранить/отменить
      * промежуточные изменения места в состоянии ADD_PLACE, EDIT_PLACE
      */
-    public List<List<Button>> buildChoose() {
+    public List<List<Button>> chooseSaveOrCancelInAddEditPlacesBuild() {
         List<List<Button>> keyboard = new ArrayList<>();
 
         add(keyboard, "сохранить", "com:save");
@@ -120,11 +126,37 @@ public class KeyboardFactory {
     /**
      * Клавиатура для удаления места, добавленного пользователем
      */
-    public List<List<Button>> buildChooseForDelete() {
+    public List<List<Button>> chooseForDeleteInPlacesBuild() {
         List<List<Button>> keyboard = new ArrayList<>();
 
         add(keyboard, "удалить", "com:save");
         add(keyboard, "отменить", "com:cancel");
+
+        return keyboard;
+    }
+
+    /**
+     * Клавиатура для финального ответа в избранном (при просмотре мест)
+     */
+    public List<List<Button>> favouriteForReadBuild() {
+        List<List<Button>> keyboard = new ArrayList<>();
+
+        add(keyboard, "удалить", "com:delete_favourites");
+        add(keyboard, "назад", "cat:back");
+
+        return keyboard;
+    }
+
+    /**
+     * Клавиатура избранного, чтобы перейти к добавлению мест
+     */
+    public List<List<Button>> favouriteChooseCategoryBuild() {
+        List<List<Button>> keyboard = new ArrayList<>();
+
+        add(keyboard, "еда", "cat:food");
+        add(keyboard, "культура", "cat:culture");
+        add(keyboard, "развлечения", "cat:attractions");
+        add(keyboard, "назад", "cat:back");
 
         return keyboard;
     }

@@ -2,7 +2,6 @@ package org.example.command;
 
 import org.example.response.DialogResponse;
 import org.example.response.KeyboardFactory;
-
 import org.example.server.ServiceState;
 import org.example.session.BotSession;
 import org.example.session.DialogState;
@@ -61,9 +60,19 @@ public class Back {
                 return new DialogResponse(CAT_PLACES_MESSAGE, keyboard.build(session.getState()));
             }
 
-            case ADD_PLACE, EDIT_PLACE, DELETE_PLACE -> {
+            case ADD_IN_FAVOURITES, ADD_PLACE, EDIT_PLACE, DELETE_PLACE -> {
                 serviceState.changeOnCategoryState(session);
                 return new DialogResponse(CAT_PLACES_MESSAGE, keyboard.build(session.getState()));
+            }
+
+            case FAVOURITE, DELETE_IN_FAVOURITES -> {
+                if (session.getCity() != null) {
+                    session.setState(DialogState.CITY_SELECTED);
+                    return new DialogResponse("Выберете категорию для города " + session.getCity() + ":",
+                            keyboard.build(session.getState()));
+                }
+                session.setState(DialogState.WAITING_FOR_CITY);
+                return new DialogResponse(START_MESSAGE);
             }
 
             default -> {

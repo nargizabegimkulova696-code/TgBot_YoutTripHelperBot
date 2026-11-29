@@ -39,4 +39,4 @@ build/
 *.db
 *.db-journal
 
-tgBot.properties
+bot.properties

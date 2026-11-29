@@ -30,7 +30,6 @@ public class DeletePlaceHandler implements ButtonHandler {
         if (session.getCategory() == null || session.getTag() == null) {
             return new DialogResponse(WRONG_INTERACTION);
         }
-        ;
 
         session.setState(DialogState.DELETE_PLACE);
         return new DialogResponse(ANSWER, keyboard.build(session.getState()));

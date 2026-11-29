@@ -165,6 +165,28 @@ public class TripServer {
     }
 
     /**
+     * Возвращает место по его номеру из списка мест выбранного тега
+     * Неважно какое это место от api или от пользователя
+     *
+     * @param chatId идентификатор чата пользователя
+     * @param city   город
+     * @param tag    тег, например "tag:cafe"
+     * @param number номер места в общем списке
+     * @return место или null, если номер относится к месту из (API или пользователя) или такого номера нет
+     * @throws IOException  если места из API получить не удалось
+     * @throws SQLException ошибка работы с базой
+     */
+    public Place findPlace(long chatId, String city, String tag, int number) throws IOException, SQLException {
+        List<Place> all = getAllPlaces(chatId, city, tag);
+
+        if (number < 1 || number > all.size()) {
+            return null;
+        }
+
+        return all.get(number - 1);
+    }
+
+    /**
      * Форматирует места страницы в текст сообщения
      * Нумерация сквозная по всем страницам, начиная с 1
      */
