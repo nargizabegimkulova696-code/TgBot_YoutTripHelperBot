@@ -24,10 +24,15 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import java.util.Collection;
 import java.util.List;
 
+/**
+ * Тестирование: обработчика кнопки [добавить в избранное]
+ * и состояние добавления в избранное
+ */
 public class AddFavouritesButtonsAndStateTest {
     /**
      * Сессия пользователя
@@ -111,11 +116,12 @@ public class AddFavouritesButtonsAndStateTest {
     }
 
     /**
-     * Пользователь хранит места в избранном.
-     * Метод нужен для тестирования того, что кнопка [добавить в избранное]
-     * не доступна при просмотре мест в избранном
+     * Кнопка [добавить в избранное] недоступна при просмотре мест в избранном.
+     * При просмотре избранного доступно только [удалить][назад]
      */
-    private void userHasFavourites() {
+    @Test
+    void testAddButtonNotInReadFavourites() {
+        //у пользователя есть избранное
         session.setCity("Екатеринбург");
         session.setState(DialogState.IN_TAG_FOOD);
         session.setCategory("food");
@@ -123,15 +129,7 @@ public class AddFavouritesButtonsAndStateTest {
 
         addFavouritesHandler.execute(session);
         addFavouritesStateHandler.handle("1", session);
-    }
 
-    /**
-     * Кнопка [добавить в избранное] недоступна при просмотре мест в избранном.
-     * При просмотре избранного доступно только [удалить][назад]
-     */
-    @Test
-    void testAddButtonNotInReadFavourites() {
-        userHasFavourites();
         //пользователь нажал /favourites
         favouritesHandler.execute(session);
         //название города, в который пользователь хочет перейти
@@ -217,8 +215,9 @@ public class AddFavouritesButtonsAndStateTest {
      * Пользователь вместо номера места,
      * которое хочет добавить, ввел что-то другое
      */
-    @Test
-    void testNotNumberInput() {
+    @ParameterizedTest
+    @ValueSource(strings = {"первое", "последнее", "назад", "привет"})
+    void testNotNumberInput(String input) {
         //пользователь выбрал город,
         // категорию и перешел в просмотр мест тега
         session.setCity("Ижевск");
@@ -229,13 +228,39 @@ public class AddFavouritesButtonsAndStateTest {
         //пользователь выбрал [добавить в избранное]
         addFavouritesHandler.execute(session);
 
-        DialogResponse response = addFavouritesStateHandler.handle("первое", session);
+        DialogResponse response = addFavouritesStateHandler.handle(input, session);
 
         Assertions.assertEquals("Чтобы добавить место в избранное, " +
                 "нужно написать его номер", response.getAnswer());
         Assertions.assertEquals(List.of("cat:back"), callbacks(response));
         //состояние диалога перешло в добавление избранного
         Assertions.assertEquals(DialogState.ADD_IN_FAVOURITES, session.getState());
+    }
+
+    /**
+     * После ввода некорректного номера или значения,
+     * ввод следующего корректного номера обработается
+     */
+    @Test
+    void testRightInputAfterWrong() {
+        //пользователь выбрал город,
+        // категорию и перешел в просмотр мест тега
+        session.setCity("Ижевск");
+        session.setCategory("food");
+        session.setTag("tag:bakeries");
+        session.setState(DialogState.IN_TAG_FOOD);
+
+        //пользователь выбрал [добавить в избранное]
+        addFavouritesHandler.execute(session);
+        //пользователь ввел некорректное значение
+        addFavouritesStateHandler.handle("6", session);
+
+        DialogResponse response = addFavouritesStateHandler.handle("2", session);
+
+        Assertions.assertEquals("Место успешно добавлено в избранное\n\n\uD83E\uDD57  Еда · Ижевск\n\n1.\uD83D\uDCCDДом Хлеба, ул. Тургенева, 4", response.getAnswer());
+        Assertions.assertEquals(List.of("com:delete_favourites", "cat:back"), callbacks(response));
+        //при этом перешли в состояние просмотр избранного
+        Assertions.assertEquals(DialogState.FAVOURITES, session.getState());
     }
 
     /**
