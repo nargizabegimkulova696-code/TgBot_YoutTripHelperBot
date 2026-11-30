@@ -78,10 +78,13 @@ public class DeleteFavouriteStateHandler implements StateHandler {
 
             try {
                 if (service.deletePlace(session.getChatId(), place.getId())) {
-                    session.setState(DialogState.FAVOURITE);
+                    session.setState(DialogState.FAVOURITES);
 
                     String answer = service.getFormatPlacesForCityAndCategory(session.getChatId(),
                             session.getFavouriteCity(), session.getFavouriteCategory());
+
+                    session.setFavouriteCity(null);
+                    session.setFavouriteCategory(null);
 
                     if (StringUtils.isBlank(answer)) {
                         return new DialogResponse(NO_FAVOURITES_ANYMORE, keyboard.build(session.getState()));

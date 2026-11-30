@@ -82,7 +82,7 @@ public enum DialogState {
     /**
      * В состоянии избранного
      */
-    FAVOURITE,
+    FAVOURITES,
 
     /**
      * Состояние добавления в избранное

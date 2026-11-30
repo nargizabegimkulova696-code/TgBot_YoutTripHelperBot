@@ -50,13 +50,13 @@ public class FavouritesHandler implements ButtonHandler {
     public DialogResponse execute(BotSession session) {
 
         if (service.hasPlaces(session.getChatId())) {
-            session.setState(DialogState.FAVOURITE);
+            session.setState(DialogState.FAVOURITES);
             return new DialogResponse(USER_HAS_FAVOURITES + service.getFavourites(session.getChatId()),
                     keyboard.build(session.getState()));
         }
 
         if (session.getCity() != null) {
-            session.setState(DialogState.FAVOURITE);
+            session.setState(DialogState.FAVOURITES);
             return new DialogResponse(USER_HAS_CITY, keyboard.favouriteChooseCategoryBuild());
         }
 

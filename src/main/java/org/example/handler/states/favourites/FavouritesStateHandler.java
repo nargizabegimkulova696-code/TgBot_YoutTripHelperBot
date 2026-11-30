@@ -1,5 +1,6 @@
 package org.example.handler.states.favourites;
 
+import org.apache.commons.lang3.StringUtils;
 import org.example.handler.StateHandler;
 import org.example.handler.command.categoryByPlaces.AttractionsHandler;
 import org.example.handler.command.categoryByPlaces.CultureHandler;
@@ -68,7 +69,7 @@ public class FavouritesStateHandler implements StateHandler {
     @Override
     public DialogResponse handle(String text, BotSession session) {
 
-        if (cityServer.findCityByName(text) != null) {
+        if (StringUtils.isNotBlank(cityServer.findCityByName(text))) {
             String city = cityServer.findCityByName(text);
 
             if (!favouritesService.hasForCityFavourites(session.getChatId(), city)) {
@@ -94,17 +95,17 @@ public class FavouritesStateHandler implements StateHandler {
 
             String answer = CHOOSE_CATEGORY + String.join(", ", categories) + "?";
             return new DialogResponse(answer, keyboard.build(session.getState()));
-        }
-
-        switch (text.toLowerCase()) {
-            case "еда" -> {
-                return makeResponseForFavourites(session, FoodHandler.CATEGORY_FOOD);
-            }
-            case "культура" -> {
-                return makeResponseForFavourites(session, CultureHandler.CATEGORY_CULTURE);
-            }
-            case "развлечения" -> {
-                return makeResponseForFavourites(session, AttractionsHandler.CATEGORY_ATTRACTIONS);
+        } else if (session.getFavouriteCity() != null) {
+            switch (text.toLowerCase()) {
+                case "еда" -> {
+                    return makeResponseForFavourites(session, FoodHandler.CATEGORY_FOOD);
+                }
+                case "культура" -> {
+                    return makeResponseForFavourites(session, CultureHandler.CATEGORY_CULTURE);
+                }
+                case "развлечения" -> {
+                    return makeResponseForFavourites(session, AttractionsHandler.CATEGORY_ATTRACTIONS);
+                }
             }
         }
 

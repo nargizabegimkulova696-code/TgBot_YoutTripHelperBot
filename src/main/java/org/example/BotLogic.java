@@ -114,7 +114,7 @@ public class BotLogic {
         stateHandlers.put(DialogState.DELETE_PLACE, new DeletePlaceStateHandler(tripServer));
 
         stateHandlers.put(DialogState.ADD_IN_FAVOURITES, new AddFavouritesStateHandler(favouritesService, tripServer));
-        stateHandlers.put(DialogState.FAVOURITE, new FavouritesStateHandler(cityServer, favouritesService));
+        stateHandlers.put(DialogState.FAVOURITES, new FavouritesStateHandler(cityServer, favouritesService));
         stateHandlers.put(DialogState.DELETE_IN_FAVOURITES, new DeleteFavouriteStateHandler(favouritesService));
 
         this.stateService = new StateService(stateHandlers);

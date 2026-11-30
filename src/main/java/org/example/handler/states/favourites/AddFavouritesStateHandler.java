@@ -94,7 +94,7 @@ public class AddFavouritesStateHandler implements StateHandler {
                     String places = favouritesService.getFormatPlacesForCityAndCategory(session.getChatId(),
                             session.getCity(), session.getCategory());
 
-                    session.setState(DialogState.FAVOURITE);
+                    session.setState(DialogState.FAVOURITES);
                     session.setFavouriteCity(session.getCity());
                     session.setFavouriteCategory(session.getCategory());
                     return new DialogResponse(PLACE_IS_ADDED + places, keyboard.favouriteForReadBuild());

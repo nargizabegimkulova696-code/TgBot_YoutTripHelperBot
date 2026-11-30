@@ -65,7 +65,7 @@ public class Back {
                 return new DialogResponse(CAT_PLACES_MESSAGE, keyboard.build(session.getState()));
             }
 
-            case FAVOURITE, DELETE_IN_FAVOURITES -> {
+            case FAVOURITES, DELETE_IN_FAVOURITES -> {
                 if (session.getCity() != null) {
                     session.setState(DialogState.CITY_SELECTED);
                     return new DialogResponse("Выберете категорию для города " + session.getCity() + ":",
