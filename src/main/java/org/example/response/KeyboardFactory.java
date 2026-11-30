@@ -161,6 +161,26 @@ public class KeyboardFactory {
         return keyboard;
     }
 
+    /**
+     * Создает клавиатуру пользователю
+     * для выбора категории в избранном
+     */
+    public List<List<Button>> chooseCategoryInFavouritesBuild(List<String> categories) {
+        List<List<Button>> keyboard = new ArrayList<>();
+
+        for (String category : categories) {
+            String[] parts = category.split("\\|");
+
+            String name = parts[0];
+            String callback = parts[1];
+
+            add(keyboard, name, callback);
+        }
+
+        add(keyboard, "назад", "cat:back");
+        return keyboard;
+    }
+
 
     /**
      * Добавление кнопок в список кнопок

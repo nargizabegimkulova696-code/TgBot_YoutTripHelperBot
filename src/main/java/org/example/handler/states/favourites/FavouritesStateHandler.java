@@ -31,7 +31,7 @@ public class FavouritesStateHandler implements StateHandler {
     /**
      * По запрашиваемому городу есть избранное
      */
-    private final static String CHOOSE_CATEGORY = "В какое избранное хотите перейти: ";
+    private final static String CHOOSE_CATEGORY = "В какое избранное хотите перейти?";
 
     /**
      * Пользователь ввел название города, которого нет в избранном
@@ -46,9 +46,22 @@ public class FavouritesStateHandler implements StateHandler {
             "которые просит бот";
 
     /**
-     * Пользователь выбрал категорию, в которой нет мест в избранном
+     * CallBack кнопки категории еда в избранном,
+     * когда пользователь выбирает в какую категорию перейти
      */
-    private final static String IN_CATEGORY_NO_FAVOURITES = "По данной категории нет избранного";
+    private final static String CALLBACK_BUTTON_FOOD = "fav:cat:food";
+
+    /**
+     * CallBack кнопки категории культура в избранном,
+     * когда пользователь выбирает в какую категорию перейти
+     */
+    private final static String CALLBACK_BUTTON_CULTURE = "fav:cat:culture";
+
+    /**
+     * CallBack кнопки категории развлечения в избранном,
+     * когда пользователь выбирает в какую категорию перейти
+     */
+    private final static String CALLBACK_BUTTON_ATTRACTIONS = "fav:cat:attractions";
 
     /**
      * Клавиатура кнопок
@@ -80,32 +93,31 @@ public class FavouritesStateHandler implements StateHandler {
             List<String> categories = new ArrayList<>();
 
             if (favouritesService.hasCategoryPlacesInCity(session.getChatId(), city, FoodHandler.CATEGORY_FOOD)) {
-                categories.add("еда");
+                categories.add(String.format("🥗 Еда|%s", CALLBACK_BUTTON_FOOD));
             }
-            ;
+
             if (favouritesService.hasCategoryPlacesInCity(session.getChatId(), city, CultureHandler.CATEGORY_CULTURE)) {
-                categories.add("культура");
+                categories.add(String.format("🕌 Культура|%s", CALLBACK_BUTTON_CULTURE));
             }
-            ;
+
             if (favouritesService.hasCategoryPlacesInCity(session.getChatId(), city,
                     AttractionsHandler.CATEGORY_ATTRACTIONS)) {
-                categories.add("развлечения");
+                categories.add(String.format("🎡 Развлечения|%s", CALLBACK_BUTTON_ATTRACTIONS));
             }
-            ;
 
-            String answer = CHOOSE_CATEGORY + String.join(", ", categories) + "?";
-            return new DialogResponse(answer, keyboard.build(session.getState()));
-        } else if (session.getFavouriteCity() != null) {
-            switch (text.toLowerCase()) {
-                case "еда" -> {
-                    return makeResponseForFavourites(session, FoodHandler.CATEGORY_FOOD);
-                }
-                case "культура" -> {
-                    return makeResponseForFavourites(session, CultureHandler.CATEGORY_CULTURE);
-                }
-                case "развлечения" -> {
-                    return makeResponseForFavourites(session, AttractionsHandler.CATEGORY_ATTRACTIONS);
-                }
+            return new DialogResponse(CHOOSE_CATEGORY,
+                    keyboard.chooseCategoryInFavouritesBuild(categories));
+        }
+
+        switch (text) {
+            case CALLBACK_BUTTON_FOOD -> {
+                return makeResponseForFavourites(session, FoodHandler.CATEGORY_FOOD);
+            }
+            case CALLBACK_BUTTON_CULTURE -> {
+                return makeResponseForFavourites(session, CultureHandler.CATEGORY_CULTURE);
+            }
+            case CALLBACK_BUTTON_ATTRACTIONS -> {
+                return makeResponseForFavourites(session, AttractionsHandler.CATEGORY_ATTRACTIONS);
             }
         }
 
@@ -126,10 +138,6 @@ public class FavouritesStateHandler implements StateHandler {
 
         String answer = favouritesService.getFormatPlacesForCityAndCategory(session.getChatId(),
                 session.getFavouriteCity(), category);
-
-        if (answer.isBlank()) {
-            return new DialogResponse(IN_CATEGORY_NO_FAVOURITES, keyboard.build(session.getState()));
-        }
 
         return new DialogResponse(answer, keyboard.favouriteForReadBuild());
     }

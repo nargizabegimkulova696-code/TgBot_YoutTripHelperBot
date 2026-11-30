@@ -221,38 +221,43 @@ public class FavouriteButtonAndStateTest {
 
     /**
      * Избранное пользователя непусто, тогда после выбора города,
-     * спрашивается в какую категорию он хочет перейти.
+     * бот спрашивает в избранное какой категории пользователь хочет перейти и
+     * предлагает список кнопок с названиями категорий, в которые можно перейти.
      * Пользователь вводит как города, которые есть и нет в избранном
-     * Если их несколько, то в вопросе они перечисляются.
      */
     @ParameterizedTest
     @CsvSource(delimiter = '|', value = {
-            "Москва | В какое избранное хотите перейти: еда? | cat:back | FAVOURITES",
-            "Екатеринбург | В какое избранное хотите перейти: еда, развлечения? | cat:back | FAVOURITES",
-            "Казань | Вводите название городов из избранного | cat:back | FAVOURITES"
+            "Москва | В какое избранное хотите перейти? | fav:cat:food/cat:back | FAVOURITES",
+            "Екатеринбург | В какое избранное хотите перейти? | fav:cat:food/fav:cat:attractions/cat:back " +
+                    "| FAVOURITES",
+            "Казань | Вводите название городов из избранного | cat:back | FAVOURITES",
+            "Орск | Вводите название городов из избранного | cat:back | FAVOURITES"
     })
     void testUserChooseCityInFavourites(String city, String expectedAnswer,
-                                        String callback, DialogState expectedState) {
+                                        String expectedCallBacksButtons, DialogState expectedState) {
         userHasFavourites();
+        //пользователь ввел /favourites
+        // или нажал кнопку [добавить в избранное]
         favouritesHandler.execute(session);
+        List<String> expectedButtons = Arrays.asList(expectedCallBacksButtons.split("/"));
 
         DialogResponse response = favouritesStateHandler.handle(city, session);
 
         Assertions.assertEquals(expectedAnswer, response.getAnswer());
-        Assertions.assertEquals(List.of(callback), callbacks(response));
+        Assertions.assertEquals(expectedButtons, callbacks(response));
         Assertions.assertEquals(expectedState, session.getState());
     }
 
     /**
      * Избранное пользователя непусто.
      * Пользователь выбрал город и категорию.
-     * Тестируемые случаи: избранное выбранной категории пусто и непусто,
+     * Тестируемые случаи: переход в избранное категории,
      * переход в избранном городе в избранное разных категорий,
-     * вместо названия категории ввел что-то другое
+     * пользователь, вместо нажатия кнопки, пользователь ввел что-то
      */
     @ParameterizedTest
     @CsvSource(delimiter = ';', value = {
-            "Москва; еда; '\uD83E\uDD57  Еда · Москва\n" +
+            "Москва; fav:cat:food; '\uD83E\uDD57  Еда · Москва\n" +
                     "\n" +
                     "1.\uD83D\uDCCDДом Хлеба, ул. Тургенева, 4\n" +
                     "\n" +
@@ -260,17 +265,15 @@ public class FavouriteButtonAndStateTest {
 
             "Москва; пекарни; Чтобы воспользоваться избранным вводите те значения, которые просит бот; cat:back; FAVOURITES",
 
-            "Москва; Развлечения; По данной категории нет избранного; cat:back; FAVOURITES",
+            "Москва; еда; Чтобы воспользоваться избранным вводите те значения, которые просит бот; cat:back; FAVOURITES",
 
-            "Екатеринбург; еда; '\uD83E\uDD57  Еда · Екатеринбург\n" +
+            "Екатеринбург; fav:cat:food; '\uD83E\uDD57  Еда · Екатеринбург\n" +
                     "\n" +
                     "1.\uD83D\uDCCDФранцузский пекарь, ул. Ленина, 1'; com:delete_favourites|cat:back; FAVOURITES",
 
-            "Екатеринбург; развлечения; '\uD83C\uDFA1  Развлечения · Екатеринбург\n" +
+            "Екатеринбург; fav:cat:attractions; '\uD83C\uDFA1  Развлечения · Екатеринбург\n" +
                     "\n" +
-                    "1.\uD83D\uDCCDПассаж, улица Вайнера, 9'; com:delete_favourites|cat:back; FAVOURITES",
-
-            "Екатеринбург; культура; По данной категории нет избранного; cat:back; FAVOURITES"
+                    "1.\uD83D\uDCCDПассаж, улица Вайнера, 9'; com:delete_favourites|cat:back; FAVOURITES"
     })
     void testUserChooseCategoryInFavourites(String city, String input, String expectedAnswer,
                                             String expectedCallbacks, DialogState expectedState) {

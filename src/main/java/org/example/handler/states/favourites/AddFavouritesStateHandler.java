@@ -38,7 +38,7 @@ public class AddFavouritesStateHandler implements StateHandler {
      * Номер места не входит в границы, предоставленного пользователю, списка мест
      */
     private final static String NUMBER_NOT_IN_LIST = "Чтобы добавить место в избранное, " +
-            "укажите номер места из списка";
+            "укажите его номер из списка";
 
     /**
      * При запросе к бд или апи было выброшено исключение
