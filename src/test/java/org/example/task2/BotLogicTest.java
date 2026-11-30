@@ -8,8 +8,10 @@ import org.example.command.weather.WeatherProvider;
 import org.example.response.Button;
 import org.example.response.DialogResponse;
 import org.example.server.CityServer;
+import org.example.server.FavouritesService;
 import org.example.server.TripServer;
 import org.example.task4.FakeStorage;
+import org.example.task5.storageTest.FakeFavouriteStorage;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
@@ -78,6 +80,7 @@ class BotLogicTest {
             List.of(new Button("еда", "cat:food")),
             List.of(new Button("культура", "cat:culture")),
             List.of(new Button("развлечения", "cat:attractions")),
+            List.of(new Button("избранное", "cat:favourites")),
             List.of(new Button("назад", "cat:back")));
 
     /**
@@ -88,6 +91,7 @@ class BotLogicTest {
             List.of(new Button("еда", "cat:food")),
             List.of(new Button("культура", "cat:culture")),
             List.of(new Button("развлечения", "cat:attractions")),
+            List.of(new Button("избранное", "cat:favourites")),
             List.of(new Button("назад", "cat:back")));
 
     /**
@@ -98,6 +102,7 @@ class BotLogicTest {
             List.of(new Button("еда", "cat:food")),
             List.of(new Button("культура", "cat:culture")),
             List.of(new Button("развлечения", "cat:attractions")),
+            List.of(new Button("избранное", "cat:favourites")),
             List.of(new Button("назад", "cat:back")));
 
     /**
@@ -135,7 +140,8 @@ class BotLogicTest {
                 return found;
             };
             server = new CityServer(api, catalog);
-            logic = new BotLogic(server, tripServer, (city, from, to) -> List.of());
+            logic = new BotLogic(server, tripServer, new FavouritesService(new FakeFavouriteStorage()),
+                    (city, from, to) -> List.of());
         }
     }
 
@@ -321,7 +327,8 @@ class BotLogicTest {
         WeatherProvider provider = (city, from, to) ->
                 List.of(new WeatherProvider.Day(day, -1.0, 7.0, "дождь"));
 
-        BotLogic logicWithForecast = new BotLogic(server, tripServer, provider);
+        BotLogic logicWithForecast = new BotLogic(server, tripServer,
+                new FavouritesService(new FakeFavouriteStorage()), provider);
         logicWithForecast.makeMessage("Москва", CHAT_ID);
         logicWithForecast.makeMessage("cat:weather", CHAT_ID);
 
@@ -341,7 +348,8 @@ class BotLogicTest {
             throw new IOException("нет сети");
         };
 
-        BotLogic logicWithoutWeather = new BotLogic(server, tripServer, brokenProvider);
+        BotLogic logicWithoutWeather = new BotLogic(server, tripServer,
+                new FavouritesService(new FakeFavouriteStorage()), brokenProvider);
         logicWithoutWeather.makeMessage("Москва", CHAT_ID);
         logicWithoutWeather.makeMessage("cat:weather", CHAT_ID);
 

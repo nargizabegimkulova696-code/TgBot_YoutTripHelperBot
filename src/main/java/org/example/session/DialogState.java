@@ -77,5 +77,20 @@ public enum DialogState {
     /**
      * Состояние удаления места
      */
-    DELETE_PLACE
+    DELETE_PLACE,
+
+    /**
+     * В состоянии избранного
+     */
+    FAVOURITES,
+
+    /**
+     * Состояние добавления в избранное
+     */
+    ADD_IN_FAVOURITES,
+
+    /**
+     * Состояние удаления из избранного
+     */
+    DELETE_IN_FAVOURITES
 }

@@ -23,7 +23,7 @@ public class CultureHandler implements ButtonHandler {
     /**
      * Название категории, в которую перешел пользователь
      */
-    private static final String CATEGORY_CULTURE = "culture";
+    public static final String CATEGORY_CULTURE = "culture";
 
     /**
      * Клавиатура кнопок

@@ -115,7 +115,7 @@ public class AboutCityAndCityServerTest {
                 .toList();
 
         Assertions.assertEquals("Выберете категорию для города Москва:", response.getAnswer());
-        Assertions.assertEquals(List.of("cat:about_city", "cat:weather", "cat:food", "cat:culture", "cat:attractions", "cat:back"), callbacks);
+        Assertions.assertEquals(List.of("cat:about_city", "cat:weather", "cat:food", "cat:culture", "cat:attractions", "cat:favourites", "cat:back"), callbacks);
     }
 
     /**

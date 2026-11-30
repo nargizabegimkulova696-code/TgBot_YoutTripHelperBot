@@ -163,7 +163,7 @@ public class AddPlaceTest {
                 
                 Страница 1 из 1""", response.getAnswer());
         Assertions.assertEquals(DialogState.IN_TAG_FOOD, session.getState());
-        Assertions.assertEquals(List.of("com:add_place", "com:edit_place", "com:delete_place",
+        Assertions.assertEquals(List.of("com:add_favourites", "com:add_place", "com:edit_place", "com:delete_place",
                 "cat:back"), callbacks(response));
     }
 
@@ -192,6 +192,6 @@ public class AddPlaceTest {
                 
                 Страница 1 из 1""", response.getAnswer());
         Assertions.assertEquals(DialogState.IN_TAG_FOOD, session.getState());
-        Assertions.assertEquals(List.of("com:add_place", "cat:back"), callbacks(response));
+        Assertions.assertEquals(List.of("com:add_favourites", "com:add_place", "cat:back"), callbacks(response));
     }
 }

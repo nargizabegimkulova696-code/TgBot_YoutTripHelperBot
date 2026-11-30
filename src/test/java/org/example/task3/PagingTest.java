@@ -90,8 +90,8 @@ public class PagingTest {
                 5) Кафе 5, ул. Ленина, 5
                 
                 Страница 1 из 2""", response.getAnswer());
-        Assertions.assertEquals("page:tag:cafe:1", response.getListOfCommands().get(1).get(0).getCallBackData());
-        Assertions.assertEquals("cat:back", response.getListOfCommands().get(2).get(0).getCallBackData());
+        Assertions.assertEquals("page:tag:cafe:1", response.getListOfCommands().get(2).get(0).getCallBackData());
+        Assertions.assertEquals("cat:back", response.getListOfCommands().get(3).get(0).getCallBackData());
         Assertions.assertEquals(DialogState.IN_TAG_FOOD, session.getState());
     }
 
@@ -111,8 +111,8 @@ public class PagingTest {
                 7) Кафе 7, ул. 8 марта, 8
                 
                 Страница 2 из 2""", response.getAnswer());
-        Assertions.assertEquals(2, response.getListOfCommands().size());
-        Assertions.assertEquals("page:tag:cafe:0", response.getListOfCommands().get(1).get(0).getCallBackData());
+        Assertions.assertEquals(3, response.getListOfCommands().size());
+        Assertions.assertEquals("page:tag:cafe:0", response.getListOfCommands().get(2).get(0).getCallBackData());
     }
 
     /**

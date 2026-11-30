@@ -39,6 +39,16 @@ public class BotSession {
     private UserPlace place;
 
     /**
+     * Название города для просмотра и удаления избранного
+     */
+    private String favouriteCity;
+
+    /**
+     * Текущая категория в избранном
+     */
+    private String favouriteCategory;
+
+    /**
      * Создание сессии пользователя с заданным идентификатором чата
      */
     public BotSession(long chatId) {
@@ -48,6 +58,8 @@ public class BotSession {
         this.category = null;
         this.tag = null;
         this.place = null;
+        this.favouriteCity = null;
+        this.favouriteCategory = null;
     }
 
     /**
@@ -126,5 +138,33 @@ public class BotSession {
      */
     public UserPlace getPlace() {
         return place;
+    }
+
+    /**
+     * Меняем город
+     */
+    public void setFavouriteCity(String city) {
+        favouriteCity = city;
+    }
+
+    /**
+     * Возврат города в избранном
+     */
+    public String getFavouriteCity() {
+        return favouriteCity;
+    }
+
+    /**
+     * Возврат текущей категории в избранном
+     */
+    public String getFavouriteCategory() {
+        return favouriteCategory;
+    }
+
+    /**
+     * Смена текущей категории в избранном
+     */
+    public void setFavouriteCategory(String favouriteCategory) {
+        this.favouriteCategory = favouriteCategory;
     }
 }

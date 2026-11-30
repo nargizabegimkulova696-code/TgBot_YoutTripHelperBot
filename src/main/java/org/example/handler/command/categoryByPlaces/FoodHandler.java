@@ -23,7 +23,7 @@ public class FoodHandler implements ButtonHandler {
     /**
      * Название категории, в которую перешел пользователь
      */
-    private static final String CATEGORY_FOOD = "food";
+    public static final String CATEGORY_FOOD = "food";
 
     /**
      * Клавиатура кнопок

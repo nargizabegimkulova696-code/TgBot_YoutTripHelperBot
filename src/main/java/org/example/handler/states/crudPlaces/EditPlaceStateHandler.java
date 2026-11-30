@@ -148,7 +148,7 @@ public class EditPlaceStateHandler implements StateHandler {
                         session.getPlace().setName(text);
 
                         return new DialogResponse(session.getPlace().format() + CHANGE_APP,
-                                keyboard.buildChoose());
+                                keyboard.chooseSaveOrCancelInAddEditPlacesBuild());
                     }
 
                     case CHANGE_ADDRESS -> {
@@ -157,7 +157,7 @@ public class EditPlaceStateHandler implements StateHandler {
                         session.getPlace().setAddress(text);
 
                         return new DialogResponse(session.getPlace().format() + CHANGE_APP,
-                                keyboard.buildChoose());
+                                keyboard.chooseSaveOrCancelInAddEditPlacesBuild());
                     }
                 }
 

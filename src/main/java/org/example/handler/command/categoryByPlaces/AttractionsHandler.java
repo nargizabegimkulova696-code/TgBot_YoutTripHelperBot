@@ -22,7 +22,7 @@ public class AttractionsHandler implements ButtonHandler {
     /**
      * Название категории, в которую перешел пользователь
      */
-    private static final String CATEGORY_ATTRACTIONS = "attractions";
+    public static final String CATEGORY_ATTRACTIONS = "attractions";
 
     /**
      * Клавиатура кнопок

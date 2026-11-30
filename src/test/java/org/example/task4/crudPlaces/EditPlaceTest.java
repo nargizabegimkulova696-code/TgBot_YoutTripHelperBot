@@ -196,7 +196,7 @@ public class EditPlaceTest {
                 5) Булочки, ул. Ленина 20б 🥨
                 
                 Страница 1 из 1""", response.getAnswer());
-        Assertions.assertEquals(List.of("com:add_place", "com:edit_place", "com:delete_place",
+        Assertions.assertEquals(List.of("com:add_favourites", "com:add_place", "com:edit_place", "com:delete_place",
                 "cat:back"), callbacks(response));
     }
 
@@ -230,7 +230,7 @@ public class EditPlaceTest {
                 5) Булочки, ул. Ленина 20б 🥨
                 
                 Страница 1 из 1""", response.getAnswer());
-        Assertions.assertEquals(List.of("com:add_place", "com:edit_place", "com:delete_place",
+        Assertions.assertEquals(List.of("com:add_favourites", "com:add_place", "com:edit_place", "com:delete_place",
                 "cat:back"), callbacks(response));
     }
 }

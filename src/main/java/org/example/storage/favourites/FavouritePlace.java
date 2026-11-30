@@ -51,4 +51,9 @@ public class FavouritePlace extends Place {
     public String getCategory() {
         return category;
     }
+
+    @Override
+    public String format() {
+        return "📍" + super.format();
+    }
 }

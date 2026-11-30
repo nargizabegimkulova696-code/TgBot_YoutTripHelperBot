@@ -12,14 +12,21 @@ import org.example.handler.command.categoryByPlaces.FoodHandler;
 import org.example.handler.command.crudPlaces.AddPlaceHandler;
 import org.example.handler.command.crudPlaces.DeletePlaceHandler;
 import org.example.handler.command.crudPlaces.EditPlaceHandler;
+import org.example.handler.command.favourites.AddFavouritesHandler;
+import org.example.handler.command.favourites.DeleteFavouritesHandler;
+import org.example.handler.command.favourites.FavouritesHandler;
 import org.example.handler.states.TagHandler;
 import org.example.handler.states.WaitingCityHandler;
 import org.example.handler.states.WeatherDatesHandler;
 import org.example.handler.states.crudPlaces.AddPlaceStateHandler;
 import org.example.handler.states.crudPlaces.DeletePlaceStateHandler;
 import org.example.handler.states.crudPlaces.EditPlaceStateHandler;
+import org.example.handler.states.favourites.AddFavouritesStateHandler;
+import org.example.handler.states.favourites.DeleteFavouriteStateHandler;
+import org.example.handler.states.favourites.FavouritesStateHandler;
 import org.example.response.DialogResponse;
 import org.example.server.CityServer;
+import org.example.server.FavouritesService;
 import org.example.server.TripServer;
 import org.example.session.BotSession;
 import org.example.session.DialogState;
@@ -47,13 +54,14 @@ public class BotLogic {
      */
     private final StateService stateService;
 
+
     /**
      * Конструктор логики бота, создаёт все обработчики один раз
      * @param cityServer доступ к каталогу городов
      * @param tripServer доступ к каталогам категорий: food, culture, attractions
      * @param weatherProvider источник прогноза погоды
      */
-    public BotLogic(CityServer cityServer, TripServer tripServer, WeatherProvider weatherProvider) {
+    public BotLogic(CityServer cityServer, TripServer tripServer, FavouritesService favouritesService, WeatherProvider weatherProvider) {
         TagHandler tagHandler = new TagHandler(tripServer);
 
         Map<String, ButtonHandler> buttonHandlers = new HashMap<>();
@@ -67,6 +75,7 @@ public class BotLogic {
         buttonHandlers.put("/culture", new CultureHandler());
         buttonHandlers.put("/attractions", new AttractionsHandler());
         buttonHandlers.put("/back", new BackHandler());
+        buttonHandlers.put("/favourites", new FavouritesHandler(favouritesService));
 
         buttonHandlers.put("cat:weather", new WeatherHandler());
         buttonHandlers.put("cat:about_city", new AboutCityHandler(cityServer));
@@ -74,10 +83,14 @@ public class BotLogic {
         buttonHandlers.put("cat:culture", new CultureHandler());
         buttonHandlers.put("cat:attractions", new AttractionsHandler());
         buttonHandlers.put("cat:back", new BackHandler());
+        buttonHandlers.put("cat:favourites", new FavouritesHandler(favouritesService));
 
         buttonHandlers.put("com:add_place", new AddPlaceHandler());
         buttonHandlers.put("com:edit_place", new EditPlaceHandler());
         buttonHandlers.put("com:delete_place", new DeletePlaceHandler());
+        buttonHandlers.put("com:add_favourites", new AddFavouritesHandler());
+
+        buttonHandlers.put("com:delete_favourites", new DeleteFavouritesHandler());
 
         this.buttonHandlers = buttonHandlers;
 
@@ -99,6 +112,10 @@ public class BotLogic {
         stateHandlers.put(DialogState.CHANGE_ADDRESS, new EditPlaceStateHandler(tripServer));
 
         stateHandlers.put(DialogState.DELETE_PLACE, new DeletePlaceStateHandler(tripServer));
+
+        stateHandlers.put(DialogState.ADD_IN_FAVOURITES, new AddFavouritesStateHandler(favouritesService, tripServer));
+        stateHandlers.put(DialogState.FAVOURITES, new FavouritesStateHandler(cityServer, favouritesService));
+        stateHandlers.put(DialogState.DELETE_IN_FAVOURITES, new DeleteFavouriteStateHandler(favouritesService));
 
         this.stateService = new StateService(stateHandlers);
     }

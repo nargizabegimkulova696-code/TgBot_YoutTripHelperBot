@@ -96,6 +96,6 @@ public class TagHandler implements StateHandler {
 
         boolean flag = server.hasUserPlaces(session.getChatId(), session.getCity(), session.getTag());
 
-        return new DialogResponse(answer, keyboard.buildPage(callback.getTag(), page, flag));
+        return new DialogResponse(answer, keyboard.pageBuild(callback.getTag(), page, flag));
     }
 }

@@ -4,7 +4,7 @@ import org.example.session.BotSession;
 import org.example.session.DialogState;
 
 /**
- * Класс предоставляет метод для смены состояния сессии
+ * Класс по работе с состояниями пользователя
  */
 public class ServiceState {
     /**
@@ -23,6 +23,23 @@ public class ServiceState {
             }
             default -> {
                 session.setState(DialogState.CATEGORY_ATTRACTIONS);
+            }
+        }
+    }
+
+    /**
+     * Чтобы добавить место в избранное, нужно находиться в состоянии тега
+     * одной из категорий: еда, культура, развлечения
+     *
+     * @param session - сессия пользователя
+     */
+    public boolean onStateTagPlaces(BotSession session) {
+        switch (session.getState()) {
+            case IN_TAG_FOOD, IN_TAG_CULTURE, IN_TAG_ATTRACTIONS -> {
+                return true;
+            }
+            default -> {
+                return false;
             }
         }
     }

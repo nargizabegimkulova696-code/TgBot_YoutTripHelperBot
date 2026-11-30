@@ -9,6 +9,7 @@ import org.example.command.weather.OpenMeteoWeather;
 import org.example.platform.DiscordBot;
 import org.example.platform.TgBot;
 import org.example.server.CityServer;
+import org.example.server.FavouritesService;
 import org.example.server.TripServer;
 import org.example.storage.favourites.UserFavouriteRepository;
 import org.example.storage.favourites.UserFavouriteStorage;
@@ -52,12 +53,13 @@ public class BotMain {
             UserPlaceStorage userPlaceStorage = new UserPlaceStorage(databaseUrl);
             UserFavouriteRepository favouriteRepository = new UserFavouriteStorage(databaseUrl);
             TripServer tripServer = new TripServer(new GeoapifyPlaces(geoApiKey), userPlaceStorage);
+            FavouritesService favouritesService = new FavouritesService(favouriteRepository);
 
             if (BotName == null || BotName.isBlank() || tgBotToken == null || tgBotToken.isBlank()) {
                 LOG.warn("Бот Telegram пропущен: не указано имя или токен");
             } else {
                 // создаём логику с отдельными сессиями для Telegram
-                BotLogic tgBotLogic = new BotLogic(cityServer, tripServer, new OpenMeteoWeather());
+                BotLogic tgBotLogic = new BotLogic(cityServer, tripServer, favouritesService, new OpenMeteoWeather());
                 TgBot helperTripBot = new TgBot(BotName, tgBotToken, tgBotLogic);
 
                 // подключаем бота к Telegram
@@ -68,7 +70,7 @@ public class BotMain {
                 LOG.warn("Бот Discord пропущен: не указан токен");
             } else {
                 // создаём логику с отдельными сессиями для Discord
-                BotLogic discordBotLogic = new BotLogic(cityServer, tripServer, new OpenMeteoWeather());
+                BotLogic discordBotLogic = new BotLogic(cityServer, tripServer, favouritesService, new OpenMeteoWeather());
                 DiscordBot discordBot = new DiscordBot(discordBotToken, discordBotLogic);
 
                 // подключаем бота к Discord

@@ -96,7 +96,8 @@ public class DiscordBot extends ListenerAdapter {
     private void menuRegistration(JDA jda) {
         jda.updateCommands().addCommands(
                 Commands.slash("start", "Выбрать город").setContexts(InteractionContextType.BOT_DM),
-                Commands.slash("help", "Показать помощь").setContexts(InteractionContextType.BOT_DM)
+                Commands.slash("help", "Показать помощь").setContexts(InteractionContextType.BOT_DM),
+                Commands.slash("favourite", "Избранное").setContexts(InteractionContextType.BOT_DM)
         ).queue(
                 commands -> log.info("Меню Discord зарегистрировано"),
                 error -> log.error("Не удалось зарегистрировать меню Discord", error)

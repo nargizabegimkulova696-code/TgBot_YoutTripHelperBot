@@ -132,7 +132,8 @@ public class AddPlaceStateHandler implements StateHandler {
 
                 session.setPlace(place);
 
-                return new DialogResponse(ADD_PLACE + place.format(), keyboard.buildChoose());
+                return new DialogResponse(ADD_PLACE + place.format(),
+                        keyboard.chooseSaveOrCancelInAddEditPlacesBuild());
             }
         }
     }
