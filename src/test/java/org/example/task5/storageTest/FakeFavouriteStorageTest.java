@@ -9,7 +9,7 @@ import org.junit.jupiter.api.Test;
 import java.sql.SQLException;
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.*;
+import org.junit.jupiter.api.Assertions;
 
 /**
  * Проверяет контракт тестового хранилища избранных мест
@@ -48,14 +48,14 @@ class FakeFavouriteStorageTest {
         boolean added = storage.addFavourite(1L, "Москва", "attractions",
                 new Place("Парк", "ул. Мира, 5"));
 
-        assertTrue(added);
+        Assertions.assertTrue(added);
         List<FavouritePlace> saved = storage.getFavourites(1L, "attractions");
-        assertEquals(1, saved.size());
+        Assertions.assertEquals(1, saved.size());
         FavouritePlace place = saved.getFirst();
-        assertEquals("Москва", place.getCity());
-        assertEquals("attractions", place.getCategory());
-        assertEquals("Парк", place.getName());
-        assertEquals("ул. Мира, 5", place.getAddress());
+        Assertions.assertEquals("Москва", place.getCity());
+        Assertions.assertEquals("attractions", place.getCategory());
+        Assertions.assertEquals("Парк", place.getName());
+        Assertions.assertEquals("ул. Мира, 5", place.getAddress());
     }
 
     /**
@@ -66,8 +66,8 @@ class FakeFavouriteStorageTest {
         boolean added = storage.addFavourite(1L, "Казань", "food",
                 new Place("Кафе 1", "ул. Ленина, 1"));
 
-        assertFalse(added);
-        assertEquals(List.of("Кафе 1", "Кафе 3"), namesOf(storage.getFavourites(1L, "food")));
+        Assertions.assertFalse(added);
+        Assertions.assertEquals(List.of("Кафе 1", "Кафе 3"), namesOf(storage.getFavourites(1L, "food")));
     }
 
     /**
@@ -77,15 +77,15 @@ class FakeFavouriteStorageTest {
     void testAllowSamePlaceInDifferentContexts() throws SQLException {
         Place place = new Place("Кафе 1", "ул. Ленина, 1");
 
-        assertTrue(storage.addFavourite(1L, "Москва", "food", place));
-        assertTrue(storage.addFavourite(1L, "Казань", "culture", place));
-        assertTrue(storage.addFavourite(2L, "Казань", "food", place));
+        Assertions.assertTrue(storage.addFavourite(1L, "Москва", "food", place));
+        Assertions.assertTrue(storage.addFavourite(1L, "Казань", "culture", place));
+        Assertions.assertTrue(storage.addFavourite(2L, "Казань", "food", place));
 
         List<FavouritePlace> food = storage.getFavourites(1L, "food");
-        assertEquals(List.of("Кафе 1", "Кафе 3", "Кафе 1"), namesOf(food));
-        assertEquals("Москва", food.getLast().getCity());
-        assertEquals(List.of("Музей", "Кафе 1"), namesOf(storage.getFavourites(1L, "culture")));
-        assertEquals(List.of("Кафе 2", "Кафе 1"), namesOf(storage.getFavourites(2L, "food")));
+        Assertions.assertEquals(List.of("Кафе 1", "Кафе 3", "Кафе 1"), namesOf(food));
+        Assertions.assertEquals("Москва", food.getLast().getCity());
+        Assertions.assertEquals(List.of("Музей", "Кафе 1"), namesOf(storage.getFavourites(1L, "culture")));
+        Assertions.assertEquals(List.of("Кафе 2", "Кафе 1"), namesOf(storage.getFavourites(2L, "food")));
     }
 
     /**
@@ -93,11 +93,11 @@ class FakeFavouriteStorageTest {
      */
     @Test
     void testGetFavouritesByChatAndCategory() throws SQLException {
-        assertEquals(List.of("Кафе 1", "Кафе 3"), namesOf(storage.getFavourites(1L, "food")));
-        assertEquals(List.of("Музей"), namesOf(storage.getFavourites(1L, "culture")));
-        assertEquals(List.of("Кафе 2"), namesOf(storage.getFavourites(2L, "food")));
-        assertTrue(storage.getFavourites(3L, "food").isEmpty());
-        assertTrue(storage.getFavourites(1L, "attractions").isEmpty());
+        Assertions.assertEquals(List.of("Кафе 1", "Кафе 3"), namesOf(storage.getFavourites(1L, "food")));
+        Assertions.assertEquals(List.of("Музей"), namesOf(storage.getFavourites(1L, "culture")));
+        Assertions.assertEquals(List.of("Кафе 2"), namesOf(storage.getFavourites(2L, "food")));
+        Assertions.assertTrue(storage.getFavourites(3L, "food").isEmpty());
+        Assertions.assertTrue(storage.getFavourites(1L, "attractions").isEmpty());
     }
 
     /**
@@ -107,9 +107,9 @@ class FakeFavouriteStorageTest {
     void testDeleteAnotherChatFavourite() throws SQLException {
         long favouriteId = storage.getFavourites(1L, "food").getFirst().getId();
 
-        assertFalse(storage.deleteFavourite(2L, favouriteId));
-        assertEquals(List.of("Кафе 1", "Кафе 3"), namesOf(storage.getFavourites(1L, "food")));
-        assertEquals(List.of("Кафе 2"), namesOf(storage.getFavourites(2L, "food")));
+        Assertions.assertFalse(storage.deleteFavourite(2L, favouriteId));
+        Assertions.assertEquals(List.of("Кафе 1", "Кафе 3"), namesOf(storage.getFavourites(1L, "food")));
+        Assertions.assertEquals(List.of("Кафе 2"), namesOf(storage.getFavourites(2L, "food")));
     }
 
     /**
@@ -119,9 +119,9 @@ class FakeFavouriteStorageTest {
     void testDeleteOwnFavourite() throws SQLException {
         long favouriteId = storage.getFavourites(1L, "food").getFirst().getId();
 
-        assertTrue(storage.deleteFavourite(1L, favouriteId));
-        assertEquals(List.of("Кафе 3"), namesOf(storage.getFavourites(1L, "food")));
-        assertEquals(List.of("Кафе 2"), namesOf(storage.getFavourites(2L, "food")));
-        assertFalse(storage.deleteFavourite(1L, favouriteId));
+        Assertions.assertTrue(storage.deleteFavourite(1L, favouriteId));
+        Assertions.assertEquals(List.of("Кафе 3"), namesOf(storage.getFavourites(1L, "food")));
+        Assertions.assertEquals(List.of("Кафе 2"), namesOf(storage.getFavourites(2L, "food")));
+        Assertions.assertFalse(storage.deleteFavourite(1L, favouriteId));
     }
 }
