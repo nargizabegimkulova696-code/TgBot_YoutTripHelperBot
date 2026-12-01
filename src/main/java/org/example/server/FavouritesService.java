@@ -248,9 +248,14 @@ public class FavouritesService {
                 rusNameCategory = "Культура";
             }
 
-            default -> {
+            case "attractions" -> {
                 emj = "🎡";
                 rusNameCategory = "Развлечения";
+            }
+
+            default -> {
+                emj = "";
+                rusNameCategory = "";
             }
         }
 
