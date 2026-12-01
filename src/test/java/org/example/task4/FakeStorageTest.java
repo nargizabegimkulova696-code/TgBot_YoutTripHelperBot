@@ -3,10 +3,10 @@ package org.example.task4;
 import org.example.storage.places.UserPlace;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Assertions;
 
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Проверяет выборку пользовательских мест и права владельца в FakeStorage.
@@ -47,10 +47,10 @@ class FakeStorageTest {
      */
     @Test
     void testGetPlacesByChatCityAndTag() {
-        assertEquals(List.of("Кафе 1", "Кафе 4"), namesOf(storage.getPlaces(1L, "Казань", "tag:cafe")));
-        assertEquals(List.of("Кафе 2"), namesOf(storage.getPlaces(2L, "Казань", "tag:cafe")));
-        assertEquals(List.of("Кафе 3"), namesOf(storage.getPlaces(1L, "Москва", "tag:cafe")));
-        assertEquals(List.of("Пекарня 1"), namesOf(storage.getPlaces(1L, "Казань", "tag:bakeries")));
+        Assertions.assertEquals(List.of("Кафе 1", "Кафе 4"), namesOf(storage.getPlaces(1L, "Казань", "tag:cafe")));
+        Assertions.assertEquals(List.of("Кафе 2"), namesOf(storage.getPlaces(2L, "Казань", "tag:cafe")));
+        Assertions.assertEquals(List.of("Кафе 3"), namesOf(storage.getPlaces(1L, "Москва", "tag:cafe")));
+        Assertions.assertEquals(List.of("Пекарня 1"), namesOf(storage.getPlaces(1L, "Казань", "tag:bakeries")));
     }
 
     /**
@@ -59,7 +59,7 @@ class FakeStorageTest {
      */
     @Test
     void testGetPlacesForNewChat() {
-        assertEquals(List.of(), storage.getPlaces(30L, "Казань", "tag:cafe"));
+        Assertions.assertEquals(List.of(), storage.getPlaces(30L, "Казань", "tag:cafe"));
     }
 
     /**
@@ -71,11 +71,11 @@ class FakeStorageTest {
         long placeId = storage.getPlaces(1L, "Казань", "tag:cafe").get(0).getId();
         boolean updated = storage.update(2L, placeId, "Кафе 5", "ул. Мира, 10");
 
-        assertFalse(updated);
+        Assertions.assertFalse(updated);
         UserPlace saved = storage.getPlaces(1L, "Казань", "tag:cafe").get(0);
-        assertEquals("Кафе 1", saved.getName());
-        assertEquals("ул. Ленина, 1", saved.getAddress());
-        assertEquals(List.of("Кафе 2"), namesOf(storage.getPlaces(2L, "Казань", "tag:cafe")));
+        Assertions.assertEquals("Кафе 1", saved.getName());
+        Assertions.assertEquals("ул. Ленина, 1", saved.getAddress());
+        Assertions.assertEquals(List.of("Кафе 2"), namesOf(storage.getPlaces(2L, "Казань", "tag:cafe")));
     }
 
     /**
@@ -87,11 +87,11 @@ class FakeStorageTest {
         long placeId = storage.getPlaces(1L, "Казань", "tag:cafe").get(0).getId();
         boolean updated = storage.update(1L, placeId, "Кафе 5", "ул. Мира, 10");
 
-        assertTrue(updated);
+        Assertions.assertTrue(updated);
         List<UserPlace> saved = storage.getPlaces(1L, "Казань", "tag:cafe");
-        assertEquals(List.of("Кафе 5", "Кафе 4"), namesOf(saved));
-        assertEquals(placeId, saved.get(0).getId());
-        assertEquals("ул. Мира, 10", saved.get(0).getAddress());
+        Assertions.assertEquals(List.of("Кафе 5", "Кафе 4"), namesOf(saved));
+        Assertions.assertEquals(placeId, saved.get(0).getId());
+        Assertions.assertEquals("ул. Мира, 10", saved.get(0).getAddress());
     }
 
     /**
@@ -104,10 +104,10 @@ class FakeStorageTest {
         storage.delete(1L, placeId);
         boolean updated = storage.update(1L, placeId, "Кафе 5", "ул. Мира, 10");
 
-        assertFalse(updated);
+        Assertions.assertFalse(updated);
         List<UserPlace> saved = storage.getPlaces(1L, "Казань", "tag:cafe");
-        assertEquals(List.of("Кафе 4"), namesOf(saved));
-        assertEquals("ул. Ленина, 5", saved.get(0).getAddress());
+        Assertions.assertEquals(List.of("Кафе 4"), namesOf(saved));
+        Assertions.assertEquals("ул. Ленина, 5", saved.get(0).getAddress());
     }
 
     /**
@@ -119,9 +119,9 @@ class FakeStorageTest {
         long placeId = storage.getPlaces(1L, "Казань", "tag:cafe").get(0).getId();
         boolean deleted = storage.delete(2L, placeId);
 
-        assertFalse(deleted);
-        assertEquals(List.of("Кафе 1", "Кафе 4"), namesOf(storage.getPlaces(1L, "Казань", "tag:cafe")));
-        assertEquals(List.of("Кафе 2"), namesOf(storage.getPlaces(2L, "Казань", "tag:cafe")));
+        Assertions.assertFalse(deleted);
+        Assertions.assertEquals(List.of("Кафе 1", "Кафе 4"), namesOf(storage.getPlaces(1L, "Казань", "tag:cafe")));
+        Assertions.assertEquals(List.of("Кафе 2"), namesOf(storage.getPlaces(2L, "Казань", "tag:cafe")));
     }
 
     /**
@@ -133,10 +133,10 @@ class FakeStorageTest {
         long placeId = storage.getPlaces(1L, "Казань", "tag:cafe").get(0).getId();
         boolean deleted = storage.delete(1L, placeId);
 
-        assertTrue(deleted);
-        assertEquals(List.of("Кафе 4"), namesOf(storage.getPlaces(1L, "Казань", "tag:cafe")));
-        assertEquals(List.of("Кафе 2"), namesOf(storage.getPlaces(2L, "Казань", "tag:cafe")));
-        assertFalse(storage.delete(1L, placeId));
+        Assertions.assertTrue(deleted);
+        Assertions.assertEquals(List.of("Кафе 4"), namesOf(storage.getPlaces(1L, "Казань", "tag:cafe")));
+        Assertions.assertEquals(List.of("Кафе 2"), namesOf(storage.getPlaces(2L, "Казань", "tag:cafe")));
+        Assertions.assertFalse(storage.delete(1L, placeId));
     }
 
     /**
@@ -151,8 +151,8 @@ class FakeStorageTest {
         draft.setAddress("ул. Мира, 10");
 
         UserPlace saved = storage.getPlaces(1L, "Казань", "tag:cafe").get(0);
-        assertEquals("Кафе 1", saved.getName());
-        assertEquals("ул. Ленина, 1", saved.getAddress());
+        Assertions.assertEquals("Кафе 1", saved.getName());
+        Assertions.assertEquals("ул. Ленина, 1", saved.getAddress());
     }
 
 
