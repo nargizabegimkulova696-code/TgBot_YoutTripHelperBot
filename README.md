@@ -22,25 +22,43 @@
 
 ## Быстрый старт
 
-Для запуска нужны **JDK 25**, токен Telegram-бота и ключ Geoapify. Проект собирается через Maven. В репозитории есть
-Maven Wrapper.
+**Требования.** Установите JDK 25. Для подключения к Telegram понадобятся имя пользователя и токен бота, для поиска
+мест — ключ Geoapify. Maven Wrapper входит в репозиторий и при первом запуске скачает нужную версию Maven и зависимости
+проекта.
 
-1. В IntelliJ IDEA откройте [`pom.xml`](pom.xml) как проект и укажите JDK 25 в **File → Project Structure → Project**.
-2. Скопируйте [`tgBot.properties.example`](src/main/resources/tgBot.properties.example) в
-   `src/main/resources/tgBot.properties` и заполните настройки.
+### Конфигурация
 
-   | Поле | Значение |
-         | --- | --- |
-   | `tgBotName` | Имя пользователя Telegram-бота |
-   | `tgBotToken` | Токен Telegram-бота |
-   | `geoapifyKey` | Ключ Geoapify для поиска мест |
+Скопируйте [`tgBot.properties.example`](src/main/resources/tgBot.properties.example) в
+`src/main/resources/tgBot.properties` и заполните параметры.
 
-   Храните реальные значения в локальном `tgBot.properties`. Этот файл включён в `.gitignore`.
+| Параметр      | Назначение                     |
+|---------------|--------------------------------|
+| `tgBotName`   | Имя пользователя Telegram-бота |
+| `tgBotToken`  | Токен Telegram-бота            |
+| `geoapifyKey` | Ключ Geoapify для поиска мест  |
 
-3. Откройте [`TgBotMain.java`](src/main/java/org/example/TgBotMain.java) и нажмите зелёный треугольник рядом с методом
-   `main()`. При запуске бот создаст `places.db` в рабочей папке, если базы ещё нет.
-4. Откройте чат с ботом в Telegram, отправьте `/start` и введите, например, `Казань`.
+Храните токен и ключ в локальном `tgBot.properties`. Этот файл включён в `.gitignore`.
 
+### Запуск
+
+Выполните команду из корня проекта.
+
+**Windows PowerShell**
+
+```powershell
+.\mvnw.cmd compile exec:java "-Dexec.mainClass=org.example.TgBotMain"
+```
+
+**Linux и macOS**
+
+```bash
+sh ./mvnw compile exec:java -Dexec.mainClass=org.example.TgBotMain
+```
+
+Для запуска через IDE используйте `org.example.TgBotMain` как точку входа. При первом запуске бот создаст в рабочей
+папке базу SQLite `places.db` для хранения пользовательских мест.
+
+После запуска откройте чат с ботом в Telegram, отправьте `/start` и введите название города.
 ## Задачи проекта
 
 ### Задача 1. Эхо-бот
