@@ -13,6 +13,7 @@ import org.example.server.FavouritesService;
 import org.example.server.TripServer;
 import org.example.storage.favourites.UserFavouriteRepository;
 import org.example.storage.favourites.UserFavouriteStorage;
+import org.example.storage.places.UserPlaceRepository;
 import org.example.storage.places.UserPlaceStorage;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -50,7 +51,7 @@ public class BotMain {
 
             // открываем хранилища пользовательских мест и избранного в одной базе
             String databaseUrl = "jdbc:sqlite:places.db";
-            UserPlaceStorage userPlaceStorage = new UserPlaceStorage(databaseUrl);
+            UserPlaceRepository userPlaceStorage = new UserPlaceStorage(databaseUrl);
             UserFavouriteRepository favouriteRepository = new UserFavouriteStorage(databaseUrl);
             TripServer tripServer = new TripServer(new GeoapifyPlaces(geoApiKey), userPlaceStorage);
             FavouritesService favouritesService = new FavouritesService(favouriteRepository);
