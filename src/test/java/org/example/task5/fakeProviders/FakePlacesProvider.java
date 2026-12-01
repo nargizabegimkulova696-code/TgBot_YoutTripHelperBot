@@ -22,6 +22,15 @@ public class FakePlacesProvider implements PlacesProvider {
             );
         }
 
+
+        if (tag.equals("tag:monuments")) {
+            return List.of(
+                    new Place("свт. Макарий Московский", "Соборная площадь"),
+                    new Place("свт. Симон Московский", "Соборная площадь"),
+                    new Place("свт. Филипп II Московский", "Соборная площадь")
+            );
+        }
+
         if (!tag.equals("tag:shopping")) {
             return List.of();
         }

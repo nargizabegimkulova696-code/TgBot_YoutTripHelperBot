@@ -239,7 +239,7 @@ public class AddFavouritesButtonsAndStateTest {
 
     /**
      * После ввода некорректного номера или значения,
-     * ввод следующего корректного номера обработается
+     * ввод следующего корректно обработается
      */
     @Test
     void testRightInputAfterWrong() {
@@ -264,10 +264,38 @@ public class AddFavouritesButtonsAndStateTest {
     }
 
     /**
-     * Пользователь добавил место в избранное
+     * Пользователь добавил место в избранное категории еда
      */
     @Test
-    void testAddPlaceInFavourites() {
+    void testAddPlaceInCategoryFood() {
+        //пользователь выбрал город,
+        // категорию и перешел в просмотр мест тега
+        session.setCity("Суздаль");
+        session.setCategory("food");
+        session.setTag("tag:bakeries");
+        session.setState(DialogState.IN_TAG_FOOD);
+
+        //пользователь выбрал [добавить в избранное]
+        addFavouritesHandler.execute(session);
+
+        DialogResponse response = addFavouritesStateHandler.handle("2", session);
+
+        Assertions.assertEquals("""
+                Место успешно добавлено в избранное
+                
+                🥗  Еда · Суздаль
+                
+                1.📍Дом Хлеба, ул. Тургенева, 4""", response.getAnswer());
+        Assertions.assertEquals(List.of("com:delete_favourites", "cat:back"), callbacks(response));
+        //перешли в состояние просмотра избранного
+        Assertions.assertEquals(DialogState.FAVOURITES, session.getState());
+    }
+
+    /**
+     * Пользователь добавил место в избранное категории развлечения
+     */
+    @Test
+    void testAddPlaceInCategoryAttractions() {
         //пользователь выбрал город,
         // категорию и перешел в просмотр мест тега
         session.setCity("Екатеринбург");
@@ -286,6 +314,34 @@ public class AddFavouritesButtonsAndStateTest {
                 🎡  Развлечения · Екатеринбург
                 
                 1.📍Гринвич, улица 8 Марта, 46""", response.getAnswer());
+        Assertions.assertEquals(List.of("com:delete_favourites", "cat:back"), callbacks(response));
+        //перешли в состояние просмотра избранного
+        Assertions.assertEquals(DialogState.FAVOURITES, session.getState());
+    }
+
+    /**
+     * Пользователь добавил место в избранное категории культура
+     */
+    @Test
+    void testAddPlaceInCategoryCulture() {
+        //пользователь выбрал город,
+        // категорию и перешел в просмотр мест тега
+        session.setCity("Казань");
+        session.setCategory("culture");
+        session.setTag("tag:monuments");
+        session.setState(DialogState.IN_TAG_CULTURE);
+
+        //нажал кнопку [добавить в избранное]
+        addFavouritesHandler.execute(session);
+
+        DialogResponse response = addFavouritesStateHandler.handle("3", session);
+
+        Assertions.assertEquals("""
+                Место успешно добавлено в избранное
+                
+                🕌  Культура · Казань
+                
+                1.📍свт. Филипп II Московский, Соборная площадь""", response.getAnswer());
         Assertions.assertEquals(List.of("com:delete_favourites", "cat:back"), callbacks(response));
         //перешли в состояние просмотра избранного
         Assertions.assertEquals(DialogState.FAVOURITES, session.getState());
