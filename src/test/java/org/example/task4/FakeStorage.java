@@ -46,7 +46,7 @@ public class FakeStorage implements UserPlaceRepository {
     }
 
     @Override
-    public void add(long chatId, String city, String category, String tag,
+    public void addUserPlace(long chatId, String city, String category, String tag,
                     String name, String address) {
         UserPlace place = new UserPlace(nextId++, category, tag, name, address);
         entries.add(new Entry(chatId, city, place));
@@ -54,7 +54,7 @@ public class FakeStorage implements UserPlaceRepository {
 
 
     @Override
-    public boolean update(long chatId, long id, String name, String address) {
+    public boolean updateUserPlace(long chatId, long id, String name, String address) {
         for (Entry entry : entries) {
             UserPlace place = entry.place();
             if (entry.chatId() == chatId && place.getId() == id) {
@@ -68,7 +68,7 @@ public class FakeStorage implements UserPlaceRepository {
     }
 
     @Override
-    public boolean delete(long chatId, long id) {
+    public boolean deleteUserPlace(long chatId, long id) {
         return entries.removeIf(entry -> entry.chatId() == chatId
                 && entry.place().getId() == id);
     }

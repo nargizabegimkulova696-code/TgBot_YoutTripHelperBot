@@ -11,7 +11,7 @@ import org.example.server.CityServer;
 import org.example.server.FavouritesService;
 import org.example.server.TripServer;
 import org.example.task4.FakeStorage;
-import org.example.task5.storageTest.FakeFavouriteStorage;
+import org.example.task5.FakeFavouriteStorage;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
