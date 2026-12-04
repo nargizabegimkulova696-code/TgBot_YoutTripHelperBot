@@ -42,7 +42,8 @@ public class TripPlanStorage implements TripPlanRepository {
                         city       TEXT NOT NULL,
                         start_day  INTEGER NOT NULL,
                         end_day    INTEGER NOT NULL,
-                        CHECK (end_day - start_day BETWEEN 0 AND 9)
+                        CHECK (end_day - start_day BETWEEN 0 AND 9),
+                        UNIQUE (platform, owner_id, city)
                     )
                     """);
             statement.execute("""
@@ -110,26 +111,14 @@ public class TripPlanStorage implements TripPlanRepository {
     }
 
     @Override
-    public Optional<TripPlan> findPlan(long ownerId, long planId) throws SQLException {
-        String sql = """
-                SELECT id, city, start_day, end_day
-                FROM trip_plans
-                WHERE id = ? AND platform = ? AND owner_id = ?
-                """;
-
-        try (Connection connection = DriverManager.getConnection(url);
-             PreparedStatement statement = connection.prepareStatement(sql)) {
-            statement.setLong(1, planId);
-            statement.setString(2, platform);
-            statement.setLong(3, ownerId);
-
-            try (ResultSet rows = statement.executeQuery()) {
-                if (rows.next()) {
-                    return Optional.of(mapPlanRow(rows));
-                }
-                return Optional.empty();
+    public Optional<TripPlan> findPlan(long ownerId, String city) throws SQLException {
+        for (TripPlan plan : getPlans(ownerId)) {
+            if (plan.getCity().equals(city)) {
+                return Optional.of(plan);
             }
         }
+
+        return Optional.empty();
     }
 
     @Override

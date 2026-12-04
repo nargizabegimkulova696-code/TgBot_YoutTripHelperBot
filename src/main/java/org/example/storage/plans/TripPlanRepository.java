@@ -12,14 +12,14 @@ import java.util.Optional;
  */
 public interface TripPlanRepository {
     /**
-     * Сохраняет план с указанным периодом
+     * Сохраняет единственный план владельца для указанного города
      *
      * @param ownerId   идентификатор владельца
      * @param city      город поездки
      * @param startDate первый день поездки
      * @param endDate   последний день поездки включительно
      * @return сохранённый план с присвоенным ID
-     * @throws SQLException ошибка хранилища или нарушение ограничений схемы
+     * @throws SQLException ошибка хранилища, недопустимый период или план для города уже существует
      */
     TripPlan createPlan(long ownerId, String city, LocalDate startDate, LocalDate endDate)
             throws SQLException;
@@ -34,14 +34,14 @@ public interface TripPlanRepository {
     List<TripPlan> getPlans(long ownerId) throws SQLException;
 
     /**
-     * Ищет план по ID среди планов владельца
+     * Ищет план владельца для указанного города
      *
      * @param ownerId идентификатор владельца
-     * @param planId  идентификатор плана
+     * @param city название города
      * @return найденный план или пустой результат
      * @throws SQLException ошибка хранилища
      */
-    Optional<TripPlan> findPlan(long ownerId, long planId) throws SQLException;
+    Optional<TripPlan> findPlan(long ownerId, String city) throws SQLException;
 
     /**
      * Возвращает места выбранного дня в порядке добавления
