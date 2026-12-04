@@ -19,7 +19,6 @@ import org.example.storage.favourites.UserFavouriteRepository;
 import org.example.task4.FakeStorage;
 import org.example.task5.fakeProviders.FakeCityProvider;
 import org.example.task5.fakeProviders.FakePlacesProvider;
-import org.example.task5.storageTest.FakeFavouriteStorage;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;

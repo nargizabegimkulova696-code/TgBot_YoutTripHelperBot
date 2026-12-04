@@ -1,4 +1,4 @@
-package org.example.task5.storageTest;
+package org.example.task5;
 
 import org.example.command.places.Place;
 import org.example.storage.favourites.FavouritePlace;

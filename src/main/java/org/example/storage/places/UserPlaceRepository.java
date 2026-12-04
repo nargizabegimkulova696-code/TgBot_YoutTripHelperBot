@@ -30,7 +30,7 @@ public interface UserPlaceRepository {
      * @param address  адрес места
      * @throws SQLException ошибка работы с хранилищем
      */
-    void add(long chatId, String city, String category, String tag, String name, String address) throws SQLException;
+    void addUserPlace(long chatId, String city, String category, String tag, String name, String address) throws SQLException;
 
     /**
      * Меняет название и адрес места, если оно принадлежит этому пользователю (edit_place).
@@ -43,7 +43,7 @@ public interface UserPlaceRepository {
      * {@code false}, если его нет или оно чужое
      * @throws SQLException ошибка работы с хранилищем
      */
-    boolean update(long chatId, long id, String name, String address) throws SQLException;
+    boolean updateUserPlace(long chatId, long id, String name, String address) throws SQLException;
 
     /**
      * Удаляет место, если оно принадлежит этому пользователю (delete_place).
@@ -54,5 +54,5 @@ public interface UserPlaceRepository {
      * {@code false}, если его нет или оно чужое
      * @throws SQLException ошибка работы с хранилищем
      */
-    boolean delete(long chatId, long id) throws SQLException;
+    boolean deleteUserPlace(long chatId, long id) throws SQLException;
 }

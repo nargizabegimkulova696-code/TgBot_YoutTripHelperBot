@@ -5,6 +5,7 @@ import org.example.cityLoader.CsvCityLoader;
 import org.example.command.city.CityProvider;
 import org.example.command.city.WikimediaRestCity;
 import org.example.command.places.GeoapifyPlaces;
+import org.example.command.places.PlacesProvider;
 import org.example.command.weather.OpenMeteoWeather;
 import org.example.platform.DiscordBot;
 import org.example.platform.TgBot;
@@ -17,7 +18,6 @@ import org.example.storage.places.UserPlaceRepository;
 import org.example.storage.places.UserPlaceStorage;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.telegram.telegrambots.meta.exceptions.TelegramApiException;
 
 import java.io.IOException;
 
@@ -33,11 +33,18 @@ public class BotMain {
     /**
      * Точка запуска программы
      */
-    public static void main(String[] args) throws TelegramApiException{
+    public static void main(String[] args) {
+        new BotMain().run();
+    }
+
+    /**
+     * Загружает настройки и запускает ботов
+     */
+    private void run() {
         ConfigBot config = new ConfigBot();
 
-        //получаем из настроек имя и токены
-        String BotName = config.getBotName();
+        // получаем из настроек имя и токены
+        String botName = config.getBotName();
         String tgBotToken = config.getBotToken();
         String discordBotToken = config.getDiscordToken();
         String geoApiKey = config.getGeoapifyKey();
@@ -46,22 +53,19 @@ public class BotMain {
 
         try {
             CityProvider catalog = cityLoader.load();
-
             CityServer cityServer = new CityServer(new WikimediaRestCity(), catalog);
 
-            // открываем хранилища пользовательских мест и избранного в одной базе
+            // задаём общий адрес базы и создаём источник мест
             String databaseUrl = "jdbc:sqlite:places.db";
-            UserPlaceRepository userPlaceStorage = new UserPlaceStorage(databaseUrl);
-            UserFavouriteRepository favouriteRepository = new UserFavouriteStorage(databaseUrl);
-            TripServer tripServer = new TripServer(new GeoapifyPlaces(geoApiKey), userPlaceStorage);
-            FavouritesService favouritesService = new FavouritesService(favouriteRepository);
+            PlacesProvider placesProvider = new GeoapifyPlaces(geoApiKey);
 
-            if (BotName == null || BotName.isBlank() || tgBotToken == null || tgBotToken.isBlank()) {
+            if (botName == null || botName.isBlank() || tgBotToken == null || tgBotToken.isBlank()) {
                 LOG.warn("Бот Telegram пропущен: не указано имя или токен");
             } else {
                 // создаём логику с отдельными сессиями для Telegram
-                BotLogic tgBotLogic = new BotLogic(cityServer, tripServer, favouritesService, new OpenMeteoWeather());
-                TgBot helperTripBot = new TgBot(BotName, tgBotToken, tgBotLogic);
+                BotLogic tgBotLogic = createBotLogic(
+                        cityServer, placesProvider, databaseUrl, "telegram");
+                TgBot helperTripBot = new TgBot(botName, tgBotToken, tgBotLogic);
 
                 // подключаем бота к Telegram
                 helperTripBot.start();
@@ -71,7 +75,8 @@ public class BotMain {
                 LOG.warn("Бот Discord пропущен: не указан токен");
             } else {
                 // создаём логику с отдельными сессиями для Discord
-                BotLogic discordBotLogic = new BotLogic(cityServer, tripServer, favouritesService, new OpenMeteoWeather());
+                BotLogic discordBotLogic = createBotLogic(
+                        cityServer, placesProvider, databaseUrl, "discord");
                 DiscordBot discordBot = new DiscordBot(discordBotToken, discordBotLogic);
 
                 // подключаем бота к Discord
@@ -80,5 +85,25 @@ public class BotMain {
         } catch (IOException e) {
             LOG.error("Не удалось прочитать файлы и в связи с этим запустить бота", e);
         }
+    }
+
+    /**
+     * Создаёт логику бота с хранилищами выбранной платформы
+     *
+     * @param cityServer     сервис информации о городах
+     * @param placesProvider источник мест
+     * @param databaseUrl    JDBC-адрес базы данных
+     * @param platform       идентификатор платформы
+     * @return логика бота для выбранной платформы
+     */
+    private BotLogic createBotLogic(CityServer cityServer, PlacesProvider placesProvider,
+                                    String databaseUrl, String platform) {
+        UserPlaceRepository userPlaceStorage = new UserPlaceStorage(databaseUrl, platform);
+        UserFavouriteRepository favouriteRepository = new UserFavouriteStorage(databaseUrl, platform);
+
+        TripServer tripServer = new TripServer(placesProvider, userPlaceStorage);
+        FavouritesService favouritesService = new FavouritesService(favouriteRepository);
+
+        return new BotLogic(cityServer, tripServer, favouritesService, new OpenMeteoWeather());
     }
 }

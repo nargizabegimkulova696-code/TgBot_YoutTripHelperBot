@@ -53,7 +53,7 @@ public class TripServer {
     public boolean addPlace(long chatId, String city, String category, String tag,
                             String name, String address) {
         try {
-            storage.add(chatId, city, category, tag, name, address);
+            storage.addUserPlace(chatId, city, category, tag, name, address);
             return true;
         } catch (SQLException e) {
             return false;
@@ -70,7 +70,7 @@ public class TripServer {
      */
     public boolean editPlace(long chatId, long id, String name, String address) {
         try {
-            return storage.update(chatId, id, name, address);
+            return storage.updateUserPlace(chatId, id, name, address);
         } catch (SQLException e) {
             return false;
         }
@@ -84,7 +84,7 @@ public class TripServer {
      */
     public boolean deletePlace(long chatId, long id) {
         try {
-            return storage.delete(chatId, id);
+            return storage.deleteUserPlace(chatId, id);
         } catch (SQLException e) {
             return false;
         }
