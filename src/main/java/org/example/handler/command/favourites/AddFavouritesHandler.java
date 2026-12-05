@@ -3,7 +3,7 @@ package org.example.handler.command.favourites;
 import org.example.handler.ButtonHandler;
 import org.example.response.DialogResponse;
 import org.example.response.KeyboardFactory;
-import org.example.server.ServiceState;
+import org.example.server.StateService;
 import org.example.session.BotSession;
 import org.example.session.DialogState;
 
@@ -26,7 +26,7 @@ public class AddFavouritesHandler implements ButtonHandler {
     /**
      * Сервис делает проверку на пребывании в состоянии тега
      */
-    private final ServiceState service = new ServiceState();
+    private final StateService service = new StateService();
 
     /**
      * Клавиатура кнопок

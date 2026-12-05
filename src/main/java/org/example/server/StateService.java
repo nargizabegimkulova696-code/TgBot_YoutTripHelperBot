@@ -6,7 +6,7 @@ import org.example.session.DialogState;
 /**
  * Класс по работе с состояниями пользователя
  */
-public class ServiceState {
+public class StateService {
     /**
      * Меняет состояние сессии на то, которое написано у него в категории
      * т.е. если category = food, то state = CATEGORY_FOOD

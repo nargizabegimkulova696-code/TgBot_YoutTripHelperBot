@@ -6,7 +6,7 @@ import org.example.response.DialogResponse;
 import org.example.response.GuideText;
 import org.example.response.KeyboardFactory;
 import org.example.server.CityServer;
-import org.example.server.ServiceState;
+import org.example.server.StateService;
 import org.example.session.BotSession;
 
 /**
@@ -26,7 +26,7 @@ public class WaitingCityHandler implements StateHandler {
     /**
      * Сервис для смены состояния сессии
      */
-    private final ServiceState serviceState = new ServiceState();
+    private final StateService serviceState = new StateService();
 
     /**
      * Кнопки с категориями

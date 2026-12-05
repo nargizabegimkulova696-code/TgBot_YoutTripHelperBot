@@ -3,7 +3,7 @@ package org.example.command;
 import org.example.response.DialogResponse;
 import org.example.response.GuideText;
 import org.example.response.KeyboardFactory;
-import org.example.server.ServiceState;
+import org.example.server.StateService;
 import org.example.session.BotSession;
 import org.example.session.DialogState;
 
@@ -15,7 +15,7 @@ public class Back {
      * Меняет состояние сессии на состояние категории, в которой находится пользователь
      * т.е. возврат от состояний ADD_PLACE, EDIT_PLACE, DELETE_PLACE к категории
      */
-    private final ServiceState serviceState = new ServiceState();
+    private final StateService serviceState = new StateService();
     /**
      * Тексты для взаимодействия бота с пользователем
      */
