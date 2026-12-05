@@ -98,6 +98,23 @@ public class BotSession {
     }
 
     /**
+     * Сохраняет выбранный город и открывает меню города
+     *
+     * @param city название найденного города
+     */
+    public void selectCity(String city) {
+        this.city = city;
+        this.state = DialogState.CITY_SELECTED;
+    }
+
+    /**
+     * Сбрасывает выбранный город и переводит диалог к вводу нового города
+     */
+    public void requestCity() {
+        this.city = null;
+        this.state = DialogState.WAITING_FOR_CITY;
+    }
+    /**
      * Меняем значение категории
      */
     public void setCategory(String category) {

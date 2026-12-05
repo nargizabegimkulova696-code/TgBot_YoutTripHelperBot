@@ -17,9 +17,16 @@ import org.example.session.DialogState;
 public class TagHandler implements StateHandler {
 
     /**
-     * Ответное сообщение, если мест для города не найдено
+     * Подсказка, если в выбранной подборке пока нет мест
      */
-    private final static String NOT_FOUND_TAG = "Места для тега не найдены(";
+    private static final String EMPTY_TAG =
+            "В этой подборке пока нет мест. Вернитесь к тегам и выберите другую.";
+
+    /**
+     * Подсказка, если список мест не удалось загрузить
+     */
+    private static final String PLACES_UNAVAILABLE =
+            "Не удалось загрузить места. Вернитесь к тегам и откройте подборку ещё раз.";
 
     /**
      * Ответное сообщение пользователю из состояний CAT_FOOD и IN_TAG_FOOD
@@ -87,8 +94,12 @@ public class TagHandler implements StateHandler {
         }
 
         Page<Place> page = server.getPage(session.getChatId(), session.getCity(), callback.getTag(), callback.getPage());
-        if (page == null || page.isEmpty()) {
-            return new DialogResponse(NOT_FOUND_TAG, keyboard.build(session.getState()));
+        if (page == null) {
+            return new DialogResponse(PLACES_UNAVAILABLE, keyboard.build(session.getState()));
+        }
+
+        if (page.isEmpty()) {
+            return new DialogResponse(EMPTY_TAG, keyboard.build(session.getState()));
         }
 
         String answer = title + "\n\n" + server.formatted(page)
