@@ -113,16 +113,22 @@ public class WeatherDatesHandler implements StateHandler {
     }
 
     /**
-     * Создание ответного сообщения в виде: заголовок + в каждой строке прогноз погоды на один день
-     * Пример строки: "22.10: -1...+7°C, дождь".
+     * Формирует прогноз по дням для выбранного города и периода
      */
     private String format(String city, LocalDate from, LocalDate to, List<WeatherProvider.Day> days) {
-        StringBuilder text = new StringBuilder("Погода в городе " + city
-                + " с " + from.format(DAY_MONTH) + " по " + to.format(DAY_MONTH) + ":");
+        String heading = "📍 " + city + " → Погода";
+        if (days.isEmpty()) {
+            return heading + "\n\nНа эти даты прогноз пока недоступен. Попробуйте другой период.";
+        }
+        StringBuilder text = new StringBuilder(heading)
+                .append("\n").append(from.format(DAY_MONTH))
+                .append(" — ").append(to.format(DAY_MONTH))
+                .append("\n");
 
         for (WeatherProvider.Day day : days) {
-            text.append("\n").append(day.date().format(DAY_MONTH)).append(": ")
-                    .append(signed(day.minTemp())).append("...").append(signed(day.maxTemp())).append("°C, ")
+            text.append("\n").append(day.date().format(DAY_MONTH))
+                    .append(" · ").append(signed(day.minTemp()))
+                    .append("…").append(signed(day.maxTemp())).append(" °C").append(" · ")
                     .append(day.description());
         }
         return text.toString();

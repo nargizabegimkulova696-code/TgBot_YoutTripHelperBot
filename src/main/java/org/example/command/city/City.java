@@ -124,15 +124,15 @@ public class City {
         }
 
         if (StringUtils.isNotBlank(inception)) {
-            blocks.add("Дата основания - " + inception);
+            blocks.add("Дата основания: " + inception);
         }
 
         if (StringUtils.isNotBlank(population)) {
-            blocks.add("Население - " + population + " человек");
+            blocks.add("Население: " + population + " человек");
         }
 
         if (StringUtils.isNotBlank(area)) {
-            blocks.add("Площадь - " + area + " км²");
+            blocks.add("Площадь: " + area + " км²");
         }
 
         return String.join("\n\n", blocks);
@@ -163,11 +163,11 @@ public class City {
         }
 
         if (StringUtils.isNotBlank(climate)) {
-            blocks.add("Климат: " + climate);
+            blocks.add("🌤 Климат: " + climate);
         }
 
         if (!facts.isEmpty()) {
-            blocks.add("Интересные факты о городе: \n- " + String.join("\n- ", facts));
+            blocks.add("💡 Интересные факты: \n- " + String.join("\n- ", facts));
         }
 
         return String.join("\n\n", blocks);
