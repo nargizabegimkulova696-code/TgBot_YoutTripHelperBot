@@ -64,7 +64,7 @@ public class PlacesByCategoryTest {
 
         DialogResponse response = handlers.get("cat:food").execute(session);
 
-        Assertions.assertEquals("Что вас интересует?", response.getAnswer());
+        Assertions.assertEquals("📍 Москва → Где поесть\n\nГде хотели бы перекусить? Выберите, что поискать.", response.getAnswer());
         Assertions.assertEquals(List.of("tag:restaurants",
                 "tag:cafe",
                 "tag:bakeries",
@@ -84,12 +84,12 @@ public class PlacesByCategoryTest {
 
         DialogResponse response = handlers.get("cat:culture").execute(session);
 
-        Assertions.assertEquals("Что вас интересует?", response.getAnswer());
+        Assertions.assertEquals("📍 Екатеринбург → Что посмотреть\n\nЧто бы хотели увидеть в городе?", response.getAnswer());
         Assertions.assertEquals(List.of("tag:museums",
                 "tag:temples",
-                "tag:historical_buildings",
                 "tag:monuments",
-                "tag:theaters", "cat:back"), callbacks(response));
+                "tag:theaters",
+                "tag:historical_buildings", "cat:back"), callbacks(response));
         Assertions.assertEquals(DialogState.CATEGORY_CULTURE, session.getState());
     }
 
@@ -103,7 +103,7 @@ public class PlacesByCategoryTest {
 
         DialogResponse response = handlers.get("cat:attractions").execute(session);
 
-        Assertions.assertEquals("Что вас интересует?", response.getAnswer());
+        Assertions.assertEquals("📍 Челябинск → Чем заняться\n\nКак хотели бы провести время?", response.getAnswer());
         Assertions.assertEquals(List.of(
                 "tag:shopping",
                 "tag:attraction_parks",
@@ -123,7 +123,7 @@ public class PlacesByCategoryTest {
     void TestHandlerCommandWithNullCity(String command) {
         DialogResponse response = handlers.get(command).execute(session);
 
-        Assertions.assertEquals("Сначала выберите город, для этого напишите его название)", response.getAnswer());
+        Assertions.assertEquals("Сначала выберите город. Для этого напишите его название.", response.getAnswer());
         Assertions.assertEquals(DialogState.WAITING_FOR_CITY, session.getState());
     }
 
@@ -134,20 +134,22 @@ public class PlacesByCategoryTest {
      * @param state         - состояние, в котором находимся сейчас
      * @param command       - команда, которую вызываем
      * @param expectedState - ожидаемая смена состояния
+     * @param expectedAnswer - ожидаемый заголовок и подсказка
      */
     @ParameterizedTest
-    @CsvSource({
-            "Москва, CATEGORY_ABOUT_CITY, /food, CATEGORY_FOOD",
-            "Челябинск, CATEGORY_WEATHER, /culture, CATEGORY_CULTURE",
-            "Томск, IN_TAG_FOOD, /attractions, CATEGORY_ATTRACTIONS"
+    @CsvSource(delimiter = '|', value = {
+            "Москва | CATEGORY_ABOUT_CITY | /food | CATEGORY_FOOD | 📍 Москва → Где поесть\\n\\nГде хотели бы перекусить? Выберите, что поискать.",
+            "Челябинск | CATEGORY_WEATHER | /culture | CATEGORY_CULTURE | 📍 Челябинск → Что посмотреть\\n\\nЧто бы хотели увидеть в городе?",
+            "Томск | IN_TAG_FOOD | /attractions | CATEGORY_ATTRACTIONS | 📍 Томск → Чем заняться\\n\\nКак хотели бы провести время?"
     })
-    void TestFoodCommandsInDiffsStates(String city, DialogState state, String command, DialogState expectedState) {
+    void TestFoodCommandsInDiffsStates(String city, DialogState state, String command,
+                                       DialogState expectedState, String expectedAnswer) {
         session.setCity(city);
         session.setState(state);
 
         DialogResponse response = handlers.get(command).execute(session);
 
-        Assertions.assertEquals("Что вас интересует?", response.getAnswer());
+        Assertions.assertEquals(expectedAnswer.replace("\\n", "\n"), response.getAnswer());
         Assertions.assertEquals(expectedState, session.getState());
     }
 }

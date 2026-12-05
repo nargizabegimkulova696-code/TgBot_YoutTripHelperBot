@@ -96,7 +96,7 @@ public class AboutCityAndCityServerTest {
     void TestNotTitleCity() {
         DialogResponse response = handler.handle("ВУЗ", session);
 
-        Assertions.assertEquals("Информации о городе не найдено", response.getAnswer());
+        Assertions.assertEquals("Я не нашёл такой город. Проверьте название и попробуйте ещё раз.", response.getAnswer());
         Assertions.assertFalse(response.hasButtons());
     }
 
@@ -114,8 +114,9 @@ public class AboutCityAndCityServerTest {
                 .map(Button::getCallBackData)
                 .toList();
 
-        Assertions.assertEquals("Выберете категорию для города Москва:", response.getAnswer());
-        Assertions.assertEquals(List.of("cat:about_city", "cat:weather", "cat:food", "cat:culture", "cat:attractions", "cat:favourites", "cat:back"), callbacks);
+        Assertions.assertEquals("📍 Москва → Меню города\n\nС чего начнём подготовку к поездке?", response.getAnswer());
+        Assertions.assertEquals(List.of("cat:food", "cat:culture", "cat:attractions", "cat:weather",
+                "cat:about_city", "cat:favourites", "cat:back"), callbacks);
     }
 
     /**
@@ -141,7 +142,7 @@ public class AboutCityAndCityServerTest {
 
         DialogResponse response = command.execute(session);
 
-        String expect = "Орск - город в Оренбургской области РФ\n\nНаселение - 185 362 человек";
+        String expect = "Орск - город в Оренбургской области РФ\n\nНаселение: 185 362 человек";
         Assertions.assertEquals(expect, response.getAnswer());
     }
 
@@ -156,7 +157,7 @@ public class AboutCityAndCityServerTest {
         DialogResponse response = command.execute(session);
 
         String expect = "Москва - Столица России\n\nНаселение: 13 млн\n\nПлощадь: 2 560 км²\n\n" +
-                "Крупнейший город страны\n\nКлимат: умеренный\n\nИнтересные факты о городе: \n- Метро\n- Кремль";
+                "Крупнейший город страны\n\n🌤 Климат: умеренный\n\n💡 Интересные факты: \n- Метро\n- Кремль";
         Assertions.assertEquals(expect, response.getAnswer());
     }
 
@@ -166,6 +167,6 @@ public class AboutCityAndCityServerTest {
     @Test
     void TestNotFoundCity() {
         DialogResponse response = handler.handle("Томск", session);
-        Assertions.assertEquals("Информации о городе не найдено", response.getAnswer());
+        Assertions.assertEquals("Я не нашёл такой город. Проверьте название и попробуйте ещё раз.", response.getAnswer());
     }
 }

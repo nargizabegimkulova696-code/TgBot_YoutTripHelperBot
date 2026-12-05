@@ -3,7 +3,7 @@ package org.example.response;
 import org.example.session.DialogState;
 
 /**
- * Формирует тексты основных экранов путеводителя
+ * Формирует тексты основных состояний бота
  */
 public class GuideText {
     /**

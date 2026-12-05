@@ -37,10 +37,11 @@ public class BackCommandTest {
      */
     @Test
     void BackFromCatForCity() {
-        session.setState(DialogState.CITY_SELECTED);
+        session.selectCity("Москва");
         back.back(session);
 
         Assertions.assertEquals(DialogState.WAITING_FOR_CITY, session.getState());
+        Assertions.assertNull(session.getCity());
     }
 
     /**
@@ -48,6 +49,7 @@ public class BackCommandTest {
      */
     @Test
     void BackFromAboutCityAndCatWeather() {
+        session.selectCity("Москва");
         session.setState(DialogState.CATEGORY_ABOUT_CITY);
         back.back(session);
 
@@ -64,12 +66,14 @@ public class BackCommandTest {
      */
     @Test
     void BackFromCatAboutCityAndCatWeatherToStart() {
+        session.selectCity("Москва");
         session.setState(DialogState.CATEGORY_ABOUT_CITY);
         back.back(session);
         back.back(session);
 
         Assertions.assertEquals(DialogState.WAITING_FOR_CITY, session.getState());
 
+        session.selectCity("Москва");
         session.setState(DialogState.CATEGORY_WEATHER);
         back.back(session);
         back.back(session);
