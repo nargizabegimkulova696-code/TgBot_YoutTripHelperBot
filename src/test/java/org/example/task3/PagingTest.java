@@ -90,13 +90,14 @@ public class PagingTest {
                 5) Кафе 5, ул. Ленина, 5
                 
                 Страница 1 из 2""", response.getAnswer());
-        Assertions.assertEquals("page:tag:cafe:1", response.getListOfCommands().get(2).get(0).getCallBackData());
-        Assertions.assertEquals("cat:back", response.getListOfCommands().get(3).get(0).getCallBackData());
+        Assertions.assertEquals(List.of("page:tag:cafe:1", "com:add_favourites", "com:add_place", "cat:back"),
+                callbacks(response));
+        Assertions.assertEquals(List.of(new Button("↩ К тегам", "cat:back")), response.getListOfCommands().getLast());
         Assertions.assertEquals(DialogState.IN_TAG_FOOD, session.getState());
     }
 
     /**
-     * Последняя страница: кнопки "ещё" нет, "назад" ведёт на первую страницу
+     * Последняя страница содержит отдельные кнопки предыдущей страницы и возврата к тегам
      */
     @Test
     void testLastPage() {
@@ -111,8 +112,9 @@ public class PagingTest {
                 7) Кафе 7, ул. 8 марта, 8
                 
                 Страница 2 из 2""", response.getAnswer());
-        Assertions.assertEquals(3, response.getListOfCommands().size());
-        Assertions.assertEquals("page:tag:cafe:0", response.getListOfCommands().get(2).get(0).getCallBackData());
+        Assertions.assertEquals(List.of("page:tag:cafe:0", "com:add_favourites", "com:add_place", "cat:back"),
+                callbacks(response));
+        Assertions.assertEquals(List.of(new Button("↩ К тегам", "cat:back")), response.getListOfCommands().getLast());
     }
 
     /**
@@ -122,7 +124,7 @@ public class PagingTest {
     void testEmptyTagShowsNotFound() {
         DialogResponse response = handler.handle("tag:bakeries", session);
 
-        Assertions.assertEquals("Места для тега не найдены(", response.getAnswer());
+        Assertions.assertEquals("В этой подборке пока нет мест. Вернитесь к тегам и выберите другую.", response.getAnswer());
         Assertions.assertEquals(List.of("cat:back"), callbacks(response));
         Assertions.assertEquals(DialogState.IN_TAG_FOOD, session.getState());
     }
@@ -133,9 +135,10 @@ public class PagingTest {
      */
     @Test
     void testApiErrorShowsMessage() {
+        session.setState(DialogState.CATEGORY_ATTRACTIONS);
         DialogResponse response = handler.handle("tag:movie", session);
 
-        Assertions.assertEquals("Места для тега не найдены(", response.getAnswer());
+        Assertions.assertEquals("Не удалось загрузить места. Вернитесь к тегам и откройте подборку ещё раз.", response.getAnswer());
         Assertions.assertEquals(List.of("cat:back"), callbacks(response));
     }
 

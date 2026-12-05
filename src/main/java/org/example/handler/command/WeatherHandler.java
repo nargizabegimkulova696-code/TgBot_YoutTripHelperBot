@@ -3,6 +3,7 @@ package org.example.handler.command;
 import org.example.handler.ButtonHandler;
 import org.example.handler.states.WeatherDatesHandler;
 import org.example.response.DialogResponse;
+import org.example.response.GuideText;
 import org.example.response.KeyboardFactory;
 import org.example.session.BotSession;
 import org.example.session.DialogState;
@@ -13,16 +14,18 @@ import org.example.session.DialogState;
  */
 public class WeatherHandler implements ButtonHandler {
     /**
-     * Ответ, если кнопку нажали до выбора города
+     * Тексты для взаимодействия бота с пользователем
      */
-    private static final String NO_CITY = "Сначала выберите город, для этого напишите его название)";
+    private final GuideText guideText = new GuideText();
 
     /**
      * Просьба ввести период дат
      */
-    private static final String ASK_DATES = "На какие даты вас интересует погода? " +
-            "Напишите период в формате дд.мм - дд.мм. "
-            + "Длина периода не больше " + WeatherDatesHandler.MAX_DAYS + " дней.";
+    private static final String ASK_DATES =
+            "📍 %s → Погода\n\n"
+                    + "На какие даты посмотреть прогноз?\n"
+                    + "Напишите период в формате дд.мм - дд.мм. "
+                    + "Доступны ближайшие " + WeatherDatesHandler.MAX_DAYS + " дней.";
 
     /**
      * Кнопки с категориями
@@ -31,11 +34,14 @@ public class WeatherHandler implements ButtonHandler {
 
     @Override
     public DialogResponse execute(BotSession session) {
-        if (session.getCity() == null) {
-            return new DialogResponse(NO_CITY);
+        String city = session.getCity();
+        if (city == null) {
+            return new DialogResponse(guideText.chooseCity());
         }
 
         session.setState(DialogState.CATEGORY_WEATHER);
-        return new DialogResponse(ASK_DATES, keyboard.build(session.getState()));
+        return new DialogResponse(
+                ASK_DATES.formatted(city),
+                keyboard.build(session.getState()));
     }
 }

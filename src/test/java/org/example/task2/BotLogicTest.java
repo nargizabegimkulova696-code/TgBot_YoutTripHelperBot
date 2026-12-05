@@ -42,7 +42,10 @@ class BotLogicTest {
      * Сообщение, в которым бот просит выбрать город
      */
     private static final String START_MESSAGE =
-            "Привет, я бот — помощник в путешествиях. В какой город вы хотели бы отправиться?";
+            "🧭 Привет, я бот — помощник в путешествиях. "
+                    + "Давайте подготовимся к вашему следующему путешествию!\n\n"
+                    + "Напишите название города. Я помогу найти интересные места, "
+                    + "узнать погоду и наметить прогулку.";
 
     /**
      * Каталог городов, из которого бот берёт данные в тестах:
@@ -66,8 +69,8 @@ class BotLogicTest {
             + "\n\nНаселение: 13 млн"
             + "\n\nПлощадь: 2 560 км²"
             + "\n\nКрупнейший город страны"
-            + "\n\nКлимат: умеренный"
-            + "\n\nИнтересные факты о городе: "
+            + "\n\n🌤 Климат: умеренный"
+            + "\n\n💡 Интересные факты: "
             + "\n- Метро"
             + "\n- Кремль";
 
@@ -75,35 +78,30 @@ class BotLogicTest {
      * Кнопки, которые видит пользователь сразу после выбора города
      */
     private final List<List<Button>> citySelectedButtons = List.of(
-            List.of(new Button("о городе", "cat:about_city")),
-            List.of(new Button("погода", "cat:weather")),
-            List.of(new Button("еда", "cat:food")),
-            List.of(new Button("культура", "cat:culture")),
-            List.of(new Button("развлечения", "cat:attractions")),
-            List.of(new Button("избранное", "cat:favourites")),
-            List.of(new Button("назад", "cat:back")));
+            List.of(new Button("🍴 Где поесть", "cat:food"),
+                    new Button("🏛 Что посмотреть", "cat:culture")),
+            List.of(new Button("🎡 Чем заняться", "cat:attractions"),
+                    new Button("🌤 Погода", "cat:weather")),
+            List.of(new Button("📖 О городе", "cat:about_city"),
+                    new Button("⭐ Избранное", "cat:favourites")),
+            List.of(new Button("↩ Сменить город", "cat:back")));
 
     /**
      * Кнопки, которые видит пользователь в категории about_city
      */
     private final List<List<Button>> aboutCityButtons = List.of(
-            List.of(new Button("погода", "cat:weather")),
-            List.of(new Button("еда", "cat:food")),
-            List.of(new Button("культура", "cat:culture")),
-            List.of(new Button("развлечения", "cat:attractions")),
-            List.of(new Button("избранное", "cat:favourites")),
-            List.of(new Button("назад", "cat:back")));
+            List.of(new Button("🏛 Что посмотреть", "cat:culture"),
+                    new Button("🌤 Погода", "cat:weather")),
+            List.of(new Button("🍴 Где поесть", "cat:food")),
+            List.of(new Button("↩ К меню города", "cat:back")));
 
     /**
      * Кнопки, которые видит пользователь в категории weather
      */
     private final List<List<Button>> weatherButtons = List.of(
-            List.of(new Button("о городе", "cat:about_city")),
-            List.of(new Button("еда", "cat:food")),
-            List.of(new Button("культура", "cat:culture")),
-            List.of(new Button("развлечения", "cat:attractions")),
-            List.of(new Button("избранное", "cat:favourites")),
-            List.of(new Button("назад", "cat:back")));
+            List.of(new Button("📖 О городе", "cat:about_city"),
+                    new Button("🏛 Что посмотреть", "cat:culture")),
+            List.of(new Button("↩ К меню города", "cat:back")));
 
     /**
      * Доступ к каталогу городов из CITY_CATALOG
@@ -154,7 +152,7 @@ class BotLogicTest {
     void testKnownCityShowsCategories() {
         DialogResponse response = logic.makeMessage("москва", CHAT_ID);
 
-        Assertions.assertEquals("Выберете категорию для города Москва:", response.getAnswer());
+        Assertions.assertEquals("📍 Москва → Меню города\n\nС чего начнём подготовку к поездке?", response.getAnswer());
         Assertions.assertEquals(citySelectedButtons, response.getListOfCommands());
     }
 
@@ -166,7 +164,7 @@ class BotLogicTest {
     void testUnknownCityShowsNotFound() {
         DialogResponse response = logic.makeMessage("Томск", CHAT_ID);
 
-        Assertions.assertEquals("Информации о городе не найдено", response.getAnswer());
+        Assertions.assertEquals("Я не нашёл такой город. Проверьте название и попробуйте ещё раз.", response.getAnswer());
         Assertions.assertFalse(response.hasButtons());
     }
 
@@ -249,7 +247,7 @@ class BotLogicTest {
 
         logic.makeMessage("/start", CHAT_ID);
 
-        Assertions.assertEquals("Выберете категорию для города Москва:",
+        Assertions.assertEquals("📍 Москва → Меню города\n\nС чего начнём подготовку к поездке?",
                 logic.makeMessage("Москва", CHAT_ID).getAnswer());
         Assertions.assertEquals("Тула", logic.makeMessage("cat:about_city", OTHER_CHAT_ID).getAnswer());
     }
@@ -284,8 +282,8 @@ class BotLogicTest {
     void testWeatherWithoutCityAsksForCity() {
         DialogResponse response = logic.makeMessage("cat:weather", CHAT_ID);
 
-        Assertions.assertEquals("Сначала выберите город, для этого напишите его название)", response.getAnswer());
-        Assertions.assertEquals("Выберете категорию для города Москва:",
+        Assertions.assertEquals("Сначала выберите город. Для этого напишите его название.", response.getAnswer());
+        Assertions.assertEquals("📍 Москва → Меню города\n\nС чего начнём подготовку к поездке?",
                 logic.makeMessage("Москва", CHAT_ID).getAnswer());
     }
 
@@ -330,13 +328,17 @@ class BotLogicTest {
         BotLogic logicWithForecast = new BotLogic(server, tripServer,
                 new FavouritesService(new FakeFavouriteStorage()), provider);
         logicWithForecast.makeMessage("Москва", CHAT_ID);
-        logicWithForecast.makeMessage("cat:weather", CHAT_ID);
+        DialogResponse prompt = logicWithForecast.makeMessage("cat:weather", CHAT_ID);
+        Assertions.assertEquals("📍 Москва → Погода\n\nНа какие даты посмотреть прогноз?\n"
+                        + "Напишите период в формате дд.мм - дд.мм. Доступны ближайшие 14 дней.",
+                prompt.getAnswer());
+        Assertions.assertEquals(weatherButtons, prompt.getListOfCommands());
 
         String dm = DateTimeFormatter.ofPattern("dd.MM").format(day);
         String answer = logicWithForecast.makeMessage(dm + " - " + dm, CHAT_ID).getAnswer();
 
-        Assertions.assertEquals("Погода в городе Москва с " + dm + " по " + dm + ":\n"
-                + dm + ": -1...+7°C, дождь", answer);
+        Assertions.assertEquals("📍 Москва → Погода\n" + dm + " — " + dm + "\n\n"
+                + dm + " · -1…+7 °C · дождь", answer);
     }
 
     /**

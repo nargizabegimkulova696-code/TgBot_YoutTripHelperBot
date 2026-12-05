@@ -2,6 +2,7 @@ package org.example.handler.command.categoryByPlaces;
 
 import org.example.handler.ButtonHandler;
 import org.example.response.DialogResponse;
+import org.example.response.GuideText;
 import org.example.response.KeyboardFactory;
 import org.example.session.BotSession;
 import org.example.session.DialogState;
@@ -11,14 +12,9 @@ import org.example.session.DialogState;
  */
 public class CultureHandler implements ButtonHandler {
     /**
-     * Ответное сообщение при выборе категории
+     * Тексты для взаимодействия бота с пользователем
      */
-    private static final String ANSWER = "Что вас интересует?";
-
-    /**
-     * Ответное сообщение, если город не выбран
-     */
-    private static final String NO_CITY = "Сначала выберите город, для этого напишите его название)";
+    private final GuideText guideText = new GuideText();
 
     /**
      * Название категории, в которую перешел пользователь
@@ -33,11 +29,13 @@ public class CultureHandler implements ButtonHandler {
     @Override
     public DialogResponse execute(BotSession session) {
         if (session.getCity() == null) {
-            return new DialogResponse(NO_CITY);
+            return new DialogResponse(guideText.chooseCity());
         }
 
         session.setState(DialogState.CATEGORY_CULTURE);
         session.setCategory(CATEGORY_CULTURE);
-        return new DialogResponse(ANSWER, keyboard.build(session.getState()));
+        return new DialogResponse(
+                guideText.tags(session.getCity(), session.getState()),
+                keyboard.build(session.getState()));
     }
 }
