@@ -4,7 +4,7 @@ import org.example.handler.StateHandler;
 import org.example.handler.states.TagHandler;
 import org.example.response.DialogResponse;
 import org.example.response.KeyboardFactory;
-import org.example.server.ServiceState;
+import org.example.server.StateService;
 import org.example.server.TripServer;
 import org.example.session.BotSession;
 import org.example.storage.places.UserPlace;
@@ -72,7 +72,7 @@ public class DeletePlaceStateHandler implements StateHandler {
      * Меняет состояние сессии на состояние категории, в которой находится пользователь,
      * чтобы далее управление вернулось к TagHandler
      */
-    private final ServiceState serviceState;
+    private final StateService serviceState;
 
     /**
      * Конструктор класса
@@ -82,7 +82,7 @@ public class DeletePlaceStateHandler implements StateHandler {
     public DeletePlaceStateHandler(TripServer server) {
         this.server = server;
         this.tagHandler = new TagHandler(server);
-        this.serviceState = new ServiceState();
+        this.serviceState = new StateService();
     }
 
     @Override
