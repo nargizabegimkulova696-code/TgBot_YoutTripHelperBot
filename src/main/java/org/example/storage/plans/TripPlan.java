@@ -68,4 +68,14 @@ public class TripPlan {
     public LocalDate getEndDate() {
         return endDate;
     }
+
+    /**
+     * Проверяет, входит ли дата в период поездки
+     *
+     * @param date проверяемая дата
+     * @return правда если дата входит в период поездки, включая первый и последний дни
+     */
+    public boolean containsDate(LocalDate date) {
+        return !date.isBefore(startDate) && !date.isAfter(endDate);
+    }
 }

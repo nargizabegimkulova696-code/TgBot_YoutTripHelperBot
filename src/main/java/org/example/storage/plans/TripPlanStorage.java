@@ -309,6 +309,29 @@ public class TripPlanStorage implements TripPlanRepository {
         }
     }
 
+    @Override
+    public Optional<TripPlan> findPlanById(long ownerId, long planId) throws SQLException {
+        String sql = """
+                SELECT id, city, start_day, end_day
+                FROM trip_plans
+                WHERE id = ? AND owner_id = ? AND platform = ?
+                """;
+
+        try (Connection connection = DriverManager.getConnection(url);
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setLong(1, planId);
+            statement.setLong(2, ownerId);
+            statement.setString(3, platform);
+
+            try (ResultSet rows = statement.executeQuery()) {
+                if (rows.next()) {
+                    return Optional.of(mapPlanRow(rows));
+                }
+                return Optional.empty();
+            }
+        }
+    }
+
     /**
      * Преобразует текущую строку результата запроса в план поездки
      */

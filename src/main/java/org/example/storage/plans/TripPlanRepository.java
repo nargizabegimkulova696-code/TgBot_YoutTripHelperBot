@@ -129,4 +129,14 @@ public interface TripPlanRepository {
      * @throws SQLException ошибка хранилища
      */
     void finishReminder(Reminder reminder) throws SQLException;
+
+    /**
+     * Ищет план владельца по идентификатору
+     *
+     * @param ownerId идентификатор владельца
+     * @param planId  идентификатор плана
+     * @return найденный план или пустой результат
+     * @throws SQLException ошибка хранилища
+     */
+    Optional<TripPlan> findPlanById(long ownerId, long planId) throws SQLException;
 }
