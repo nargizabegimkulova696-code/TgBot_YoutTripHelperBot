@@ -11,15 +11,20 @@ import org.example.platform.DiscordBot;
 import org.example.platform.TgBot;
 import org.example.server.CityServer;
 import org.example.server.FavouritesService;
+import org.example.server.ReminderService;
 import org.example.server.TripServer;
 import org.example.storage.favourites.UserFavouriteRepository;
 import org.example.storage.favourites.UserFavouriteStorage;
 import org.example.storage.places.UserPlaceRepository;
 import org.example.storage.places.UserPlaceStorage;
+import org.example.storage.plans.TripPlanRepository;
+import org.example.storage.plans.TripPlanStorage;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
+import java.time.Clock;
+import java.time.ZoneId;
 
 /**
  * Точка входа в программу для запуска ботов в Telegram и Discord
@@ -65,7 +70,10 @@ public class BotMain {
                 // создаём логику с отдельными сессиями для Telegram
                 BotLogic tgBotLogic = createBotLogic(
                         cityServer, placesProvider, databaseUrl, "telegram");
-                TgBot helperTripBot = new TgBot(botName, tgBotToken, tgBotLogic);
+                // подключаем напоминания для этой платформы
+                TripPlanRepository plans = new TripPlanStorage(databaseUrl, "telegram");
+                ReminderService reminders = new ReminderService(plans, Clock.system(ZoneId.of("Asia/Yekaterinburg")));
+                TgBot helperTripBot = new TgBot(botName, tgBotToken, reminders, tgBotLogic);
 
                 // подключаем бота к Telegram
                 helperTripBot.start();
@@ -77,7 +85,10 @@ public class BotMain {
                 // создаём логику с отдельными сессиями для Discord
                 BotLogic discordBotLogic = createBotLogic(
                         cityServer, placesProvider, databaseUrl, "discord");
-                DiscordBot discordBot = new DiscordBot(discordBotToken, discordBotLogic);
+                // подключаем напоминания для этой платформы
+                TripPlanRepository plans = new TripPlanStorage(databaseUrl, "discord");
+                ReminderService reminders = new ReminderService(plans, Clock.system(ZoneId.of("Asia/Yekaterinburg")));
+                DiscordBot discordBot = new DiscordBot(discordBotToken, discordBotLogic, reminders);
 
                 // подключаем бота к Discord
                 discordBot.start();

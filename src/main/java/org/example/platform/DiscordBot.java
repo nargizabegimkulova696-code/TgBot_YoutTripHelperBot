@@ -24,6 +24,7 @@ import net.dv8tion.jda.api.utils.messages.MessageCreateData;
 import net.dv8tion.jda.api.utils.messages.MessageEditData;
 import org.example.BotLogic;
 import org.example.response.DialogResponse;
+import org.example.server.ReminderService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -59,11 +60,17 @@ public class DiscordBot extends ListenerAdapter {
     private final ExecutorService worker = Executors.newSingleThreadExecutor();
 
     /**
+     * Фоновая проверка напоминаний после подключения
+     */
+    private final ReminderService reminders;
+
+    /**
      * Конструктор DiscordBot сохраняет токен и логику бота
      */
-    public DiscordBot(String token, BotLogic botLogic) {
+    public DiscordBot(String token, BotLogic botLogic, ReminderService reminders) {
         this.token = token;
         this.botLogic = botLogic;
+        this.reminders = reminders;
     }
 
     /**
@@ -82,11 +89,22 @@ public class DiscordBot extends ListenerAdapter {
     @Override
     public void onReady(ReadyEvent event) {
         log.info("Бот Discord подключён");
-        menuRegistration(event.getJDA());
+        JDA jda = event.getJDA();
+        menuRegistration(jda);
+        if (reminders != null) {
+            reminders.start((ownerId, response) -> {
+                jda.openPrivateChannelById(ownerId).complete()
+                        .sendMessage(createDiscordMessage(response)).complete();
+                return true;
+            });
+        }
     }
 
     @Override
     public void onShutdown(ShutdownEvent event) {
+        if (reminders != null) {
+            reminders.close();
+        }
         worker.shutdownNow();
     }
 

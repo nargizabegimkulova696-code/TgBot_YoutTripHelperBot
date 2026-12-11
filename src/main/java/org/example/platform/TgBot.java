@@ -3,6 +3,7 @@ package org.example.platform;
 import org.example.BotLogic;
 import org.example.response.Button;
 import org.example.response.DialogResponse;
+import org.example.server.ReminderService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.telegram.telegrambots.bots.TelegramLongPollingBot;
@@ -42,6 +43,11 @@ public class TgBot extends TelegramLongPollingBot{
     private final Logger log = LoggerFactory.getLogger("TgBot");
 
     /**
+     * Фоновая проверка напоминаний после подключения
+     */
+    private final ReminderService reminders;
+
+    /**
      * Поле логики бота
      */
     private final BotLogic botLogic;
@@ -49,10 +55,11 @@ public class TgBot extends TelegramLongPollingBot{
     /**
      * Конструктор TgBot сохраняет имя и логику бота и передает токен в конструктор родителя
      */
-    public TgBot(String username, String token, BotLogic botLogic) {
+    public TgBot(String username, String token, ReminderService reminders, BotLogic botLogic) {
         super(token);
 
         botUsername = username;
+        this.reminders = reminders;
         this.botLogic = botLogic;
     }
 
@@ -70,6 +77,22 @@ public class TgBot extends TelegramLongPollingBot{
         }
 
         menuRegistration();
+        if (reminders != null) {
+            reminders.start(this::sendReminder);
+        }
+    }
+
+    /**
+     * Отправляет сообщение вне входящего обновления
+     */
+    private boolean sendReminder(long chatId, DialogResponse response) {
+        try {
+            execute(createMessage(chatId, response));
+            return true;
+        } catch (TelegramApiException e) {
+            log.warn("Не удалось отправить напоминание Telegram", e);
+            return false;
+        }
     }
 
     @Override

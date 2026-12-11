@@ -3,6 +3,7 @@ package org.example.storage.plans;
 import org.example.command.places.Place;
 
 import java.sql.SQLException;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
@@ -99,4 +100,33 @@ public interface TripPlanRepository {
      * @throws SQLException ошибка хранилища
      */
     boolean deletePlan(long ownerId, long planId) throws SQLException;
+
+    /**
+     * Сохраняет или меняет время напоминания для выбранного дня плана
+     *
+     * @param ownerId идентификатор владельца
+     * @param planId  идентификатор плана
+     * @param day     день поездки
+     * @param due     момент отправки напоминания
+     * @return {@code true}, если план доступен владельцу и день входит в период поездки
+     * @throws SQLException ошибка хранилища
+     */
+    boolean saveReminder(long ownerId, long planId, LocalDate day, Instant due) throws SQLException;
+
+    /**
+     * Возвращает напоминания платформы, срок отправки которых наступил
+     *
+     * @param now момент проверки включительно
+     * @return список напоминаний в порядке времени отправки
+     * @throws SQLException ошибка хранилища
+     */
+    List<Reminder> dueReminders(Instant now) throws SQLException;
+
+    /**
+     * Удаляет обработанное напоминание, если время отправки совпадает с сохранённым
+     *
+     * @param reminder ранее полученное напоминание
+     * @throws SQLException ошибка хранилища
+     */
+    void finishReminder(Reminder reminder) throws SQLException;
 }
