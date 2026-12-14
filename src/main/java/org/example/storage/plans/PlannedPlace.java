@@ -16,12 +16,23 @@ public class PlannedPlace extends Place {
     /**
      * Дата посещения
      */
-    private final LocalDate date;
+    private LocalDate date;
 
     /**
      * Категория места
      */
-    private final String category;
+    private String category;
+
+    /**
+     * Последовательно создаем место,
+     * которое пользователь хочет посетить
+     */
+    public PlannedPlace(LocalDate date) {
+        super(null, null);
+        this.date = date;
+        id = 0L;
+        category = null;
+    }
 
     /**
      * Создаёт запись о запланированном месте
@@ -54,9 +65,32 @@ public class PlannedPlace extends Place {
     }
 
     /**
+     * Меняет дату посещения
+     */
+    public void setDate(LocalDate date) {
+        this.date = date;
+    }
+
+    /**
      * Категория места
      */
     public String getCategory() {
         return category;
     }
+
+    /**
+     * Меняет категорию, в которую пользователь добавит место
+     */
+    public void setCategory(String category) {
+        this.category = category;
+    }
+
+    public void setName(String name) {
+        super.setName(name);
+    }
+
+    public void setAddress(String address) {
+        super.setAddress(address);
+    }
+
 }

@@ -9,6 +9,8 @@ import org.example.server.CityServer;
 import org.example.server.StateService;
 import org.example.session.BotSession;
 
+import java.io.IOException;
+
 /**
  * Состояние WAITING_FOR_CITY: пользователь вводит название города
  */
@@ -34,6 +36,11 @@ public class WaitingCityHandler implements StateHandler {
     private final KeyboardFactory keyboard = new KeyboardFactory();
 
     /**
+     * Сообщение пользователю при ошибке от API WIKI
+     */
+    private static final String API_ERROR = "Ошибка при поиске города: ";
+
+    /**
      * Создание от сервера WaitingCityHandler
      */
     public WaitingCityHandler(CityServer server) {
@@ -42,11 +49,15 @@ public class WaitingCityHandler implements StateHandler {
 
     @Override
     public DialogResponse handle(String text, BotSession session) {
-        String city = server.findCityByName(text);
-        if (StringUtils.isBlank(city)) {
-            return new DialogResponse(guideText.cityNotFound());
+        try {
+            String city = server.findCityByName(text);
+            if (StringUtils.isBlank(city)) {
+                return new DialogResponse(guideText.cityNotFound());
+            }
+            session.selectCity(city);
+            return new DialogResponse(guideText.cityMenu(city), keyboard.build(session.getState()));
+        } catch (IOException e) {
+            return new DialogResponse(API_ERROR + e.getMessage());
         }
-        session.selectCity(city);
-        return new DialogResponse(guideText.cityMenu(city), keyboard.build(session.getState()));
     }
 }

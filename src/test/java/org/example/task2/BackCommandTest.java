@@ -2,6 +2,7 @@ package org.example.task2;
 
 import org.example.command.Back;
 
+import org.example.server.TripPlanService;
 import org.example.session.BotSession;
 import org.example.session.DialogState;
 
@@ -20,7 +21,7 @@ public class BackCommandTest {
     /**
      * Инициализация back
      */
-    Back back = new Back();
+    Back back = new Back(new TripPlanService());
 
     /**
      * Тестирование команды на корректное возвращение из начало диалога в начало диалога

@@ -33,13 +33,9 @@ public class CityServer {
     /**
      * Метод, который ищет город по его названию
      */
-    public String findCityByName(String city) {
-        try {
-            City cityInfo = provider.getInfo(city);
-            return cityInfo.getTitle();
-        } catch (IOException e) {
-            return null;
-        }
+    public String findCityByName(String city) throws IOException {
+        City cityInfo = provider.getInfo(city);
+        return cityInfo.getTitle();
     }
 
     /**

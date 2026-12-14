@@ -5,7 +5,7 @@ import org.example.command.places.GeoapifyPlaces;
 import org.example.command.places.Place;
 import org.example.command.places.PlacesProvider;
 import org.example.handler.states.TagHandler;
-import org.example.paging.PageCallback;
+import org.example.paging.categoriesByPlaces.PageCallback;
 import org.example.response.Button;
 import org.example.response.DialogResponse;
 import org.example.server.TripServer;

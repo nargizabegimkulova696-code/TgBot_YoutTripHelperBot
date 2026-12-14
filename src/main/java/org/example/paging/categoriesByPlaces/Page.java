@@ -1,4 +1,4 @@
-package org.example.paging;
+package org.example.paging.categoriesByPlaces;
 
 import java.util.List;
 

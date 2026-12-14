@@ -11,6 +11,7 @@ import org.example.server.CityServer;
 import org.example.server.FavouritesService;
 import org.example.session.BotSession;
 
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -81,32 +82,35 @@ public class FavouritesStateHandler implements StateHandler {
 
     @Override
     public DialogResponse handle(String text, BotSession session) {
+        try {
+            if (StringUtils.isNotBlank(cityServer.findCityByName(text))) {
+                String city = cityServer.findCityByName(text);
 
-        if (StringUtils.isNotBlank(cityServer.findCityByName(text))) {
-            String city = cityServer.findCityByName(text);
+                if (!favouritesService.hasForCityFavourites(session.getChatId(), city)) {
+                    return new DialogResponse(WRONG_CITY, keyboard.build(session.getState()));
+                }
 
-            if (!favouritesService.hasForCityFavourites(session.getChatId(), city)) {
-                return new DialogResponse(WRONG_CITY, keyboard.build(session.getState()));
+                session.setFavouriteCity(city);
+                List<String> categories = new ArrayList<>();
+
+                if (favouritesService.hasCategoryPlacesInCity(session.getChatId(), city, FoodHandler.CATEGORY_FOOD)) {
+                    categories.add(String.format("🥗 Еда|%s", CALLBACK_BUTTON_FOOD));
+                }
+
+                if (favouritesService.hasCategoryPlacesInCity(session.getChatId(), city, CultureHandler.CATEGORY_CULTURE)) {
+                    categories.add(String.format("🕌 Культура|%s", CALLBACK_BUTTON_CULTURE));
+                }
+
+                if (favouritesService.hasCategoryPlacesInCity(session.getChatId(), city,
+                        AttractionsHandler.CATEGORY_ATTRACTIONS)) {
+                    categories.add(String.format("🎡 Развлечения|%s", CALLBACK_BUTTON_ATTRACTIONS));
+                }
+
+                return new DialogResponse(CHOOSE_CATEGORY,
+                        keyboard.chooseCategoryInFavouritesBuild(categories));
             }
-
-            session.setFavouriteCity(city);
-            List<String> categories = new ArrayList<>();
-
-            if (favouritesService.hasCategoryPlacesInCity(session.getChatId(), city, FoodHandler.CATEGORY_FOOD)) {
-                categories.add(String.format("🥗 Еда|%s", CALLBACK_BUTTON_FOOD));
-            }
-
-            if (favouritesService.hasCategoryPlacesInCity(session.getChatId(), city, CultureHandler.CATEGORY_CULTURE)) {
-                categories.add(String.format("🕌 Культура|%s", CALLBACK_BUTTON_CULTURE));
-            }
-
-            if (favouritesService.hasCategoryPlacesInCity(session.getChatId(), city,
-                    AttractionsHandler.CATEGORY_ATTRACTIONS)) {
-                categories.add(String.format("🎡 Развлечения|%s", CALLBACK_BUTTON_ATTRACTIONS));
-            }
-
-            return new DialogResponse(CHOOSE_CATEGORY,
-                    keyboard.chooseCategoryInFavouritesBuild(categories));
+        } catch (IOException e) {
+            //игнорируем намеренно, так как обрабатывается этим методом не только названия города
         }
 
         switch (text) {
