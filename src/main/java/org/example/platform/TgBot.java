@@ -98,6 +98,7 @@ public class TgBot extends TelegramLongPollingBot{
         commands.add(new BotCommand("start", "начать"));
         commands.add(new BotCommand("help", "помощь"));
         commands.add(new BotCommand("favourites", "избранное"));
+        commands.add(new BotCommand("plan", "планы путешествий"));
 
         try {
             SetMyCommands setCommands = new SetMyCommands(commands, new BotCommandScopeDefault(), null);

@@ -2,8 +2,8 @@ package org.example.handler.states;
 
 import org.example.command.places.Place;
 import org.example.handler.StateHandler;
-import org.example.paging.Page;
-import org.example.paging.PageCallback;
+import org.example.paging.categoriesByPlaces.Page;
+import org.example.paging.categoriesByPlaces.PageCallback;
 import org.example.response.DialogResponse;
 import org.example.response.KeyboardFactory;
 import org.example.server.TripServer;
@@ -31,17 +31,17 @@ public class TagHandler implements StateHandler {
     /**
      * Ответное сообщение пользователю из состояний CAT_FOOD и IN_TAG_FOOD
      */
-    private static final String FOOD_ANS = "Места, где можно вкусно покушать:";
+    private static final String FOOD_ANS = "🍲 Места, где можно вкусно покушать:";
 
     /**
      * Ответное сообщение пользователю из состояний CAT_CULTURE и IN_TAG_CULTURE
      */
-    private static final String CULTURE_ANS = "Места, которые стоит посетить любителям культуры:";
+    private static final String CULTURE_ANS = "🗽 Места, которые стоит посетить любителям культуры:";
 
     /**
      * Ответное сообщение пользователю из состояний CAT_ATTRACTIONS и IN_TAG_FOOD
      */
-    private static final String ATTRACTIONS_ANS = "Места для отдыха:";
+    private static final String ATTRACTIONS_ANS = "🪩 Места для отдыха:";
 
     /**
      * Ответ, если вместо кнопки прислали текст

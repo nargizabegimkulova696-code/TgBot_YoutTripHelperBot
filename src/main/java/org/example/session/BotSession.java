@@ -2,6 +2,8 @@ package org.example.session;
 
 
 import org.example.storage.places.UserPlace;
+import org.example.storage.plans.PlannedPlace;
+import org.example.storage.plans.TripPlan;
 
 /**
  * Сессия одного пользователя: хранит текущее состояние и название города
@@ -49,6 +51,16 @@ public class BotSession {
     private String favouriteCategory;
 
     /**
+     * Текущий план путешествия
+     */
+    private TripPlan tripPlan;
+
+    /**
+     * Текущее место плана
+     */
+    private PlannedPlace plannedPlace;
+
+    /**
      * Создание сессии пользователя с заданным идентификатором чата
      */
     public BotSession(long chatId) {
@@ -60,6 +72,8 @@ public class BotSession {
         this.place = null;
         this.favouriteCity = null;
         this.favouriteCategory = null;
+        this.tripPlan = null;
+        this.plannedPlace = null;
     }
 
     /**
@@ -183,5 +197,33 @@ public class BotSession {
      */
     public void setFavouriteCategory(String favouriteCategory) {
         this.favouriteCategory = favouriteCategory;
+    }
+
+    /**
+     * Кладем план текущего путешествия
+     */
+    public void setTripPlan(TripPlan tripPlan) {
+        this.tripPlan = tripPlan;
+    }
+
+    /**
+     * Возврат текущего плана путешествия
+     */
+    public TripPlan getTripPlan() {
+        return tripPlan;
+    }
+
+    /**
+     * Меняет текущее место для плана на путешествие
+     */
+    public void setPlannedPlace(PlannedPlace plannedPlace) {
+        this.plannedPlace = plannedPlace;
+    }
+
+    /**
+     * Возврат текущего планируемого места для посещения
+     */
+    public PlannedPlace getPlannedPlace() {
+        return plannedPlace;
     }
 }

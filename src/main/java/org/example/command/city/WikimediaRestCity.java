@@ -76,7 +76,7 @@ public class WikimediaRestCity implements CityProvider {
         String cityId = findCityId(canonCity);
 
         if (isNotCity(cityId)) {
-            throw new IOException("isNotCity, пользователь ввел не название города");
+            throw new IOException("вводить нужно название города");
         }
 
         JsonNode root1 = get(WIKI_SUMMARY_URL +
@@ -125,7 +125,7 @@ public class WikimediaRestCity implements CityProvider {
         JsonNode title = root.path(1);
 
         if (!title.isArray() || title.isEmpty()) {
-            throw new IOException("OpenSreach не нашел название объекта");
+            throw new IOException("API WIKI не нашел нормализованное название, введенного значения");
         }
 
         return title.get(0).asText();
@@ -147,7 +147,7 @@ public class WikimediaRestCity implements CityProvider {
         }
 
         if (StringUtils.isBlank(qId)) {
-            throw new IOException("Не удалось получить id для города");
+            throw new IOException("Не удалось получить id для проверки является ли введенное значение городом");
         }
 
         return qId;
@@ -170,7 +170,7 @@ public class WikimediaRestCity implements CityProvider {
         try {
             HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
             if (response.statusCode() != 200) {
-                throw new IOException("Ошибка запроса к Wikimedia REST API" + response.statusCode());
+                throw new IOException("ошибка запроса к Wikimedia REST API");
             }
             return mapper.readTree(response.body());
         } catch (InterruptedException e) {
@@ -195,7 +195,7 @@ public class WikimediaRestCity implements CityProvider {
         String population = populationFormated(row.path("population").path("value").asText());
         String area = row.path("area").path("value").asText("");
 
-        String title = root1.path("title").asText();
+        String title = root1.path("title").asText("");
         String description = root1.path("description").asText();
         String extract = root1.path("extract").asText();
 

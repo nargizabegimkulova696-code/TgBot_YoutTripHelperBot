@@ -19,12 +19,25 @@ public class TripPlan {
     /**
      * Первый день поездки
      */
-    private final LocalDate startDate;
+    private LocalDate startDate;
 
     /**
      * Последний день поездки включительно
      */
-    private final LocalDate endDate;
+    private LocalDate endDate;
+
+    /**
+     * Последовательно создает план поездки,
+     * во время диалога с пользователем
+     *
+     * @param city - город, для которого пользователь создает план
+     */
+    public TripPlan(String city) {
+        this.id = 0L;
+        this.city = city;
+        this.startDate = null;
+        this.endDate = null;
+    }
 
     /**
      * Создаёт сохранённый план поездки
@@ -55,6 +68,7 @@ public class TripPlan {
         return city;
     }
 
+
     /**
      * Первый день поездки
      */
@@ -63,9 +77,21 @@ public class TripPlan {
     }
 
     /**
+     * Кладем значение первого дня поездки
+     */
+    public void setStartDate(LocalDate startDate) {
+        this.startDate = startDate;}
+
+    /**
      * Последний день поездки включительно
      */
     public LocalDate getEndDate() {
         return endDate;
     }
+
+    /**
+     * Кладем значение последнего дня поездки
+     */
+    public void setEndDate(LocalDate endDate) {
+        this.endDate = endDate;}
 }

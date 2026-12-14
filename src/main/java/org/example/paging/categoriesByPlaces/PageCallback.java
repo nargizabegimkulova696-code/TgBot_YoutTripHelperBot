@@ -1,4 +1,4 @@
-package org.example.paging;
+package org.example.paging.categoriesByPlaces;
 
 /**
  * Данные кнопки при просмотре мест: тег и номер страницы.

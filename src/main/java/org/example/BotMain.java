@@ -11,11 +11,14 @@ import org.example.platform.DiscordBot;
 import org.example.platform.TgBot;
 import org.example.server.CityServer;
 import org.example.server.FavouritesService;
+import org.example.server.TripPlanService;
 import org.example.server.TripServer;
 import org.example.storage.favourites.UserFavouriteRepository;
 import org.example.storage.favourites.UserFavouriteStorage;
 import org.example.storage.places.UserPlaceRepository;
 import org.example.storage.places.UserPlaceStorage;
+import org.example.storage.plans.TripPlanRepository;
+import org.example.storage.plans.TripPlanStorage;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -100,10 +103,13 @@ public class BotMain {
                                     String databaseUrl, String platform) {
         UserPlaceRepository userPlaceStorage = new UserPlaceStorage(databaseUrl, platform);
         UserFavouriteRepository favouriteRepository = new UserFavouriteStorage(databaseUrl, platform);
+        TripPlanRepository tripPlanRepository = new TripPlanStorage(databaseUrl, platform);
 
         TripServer tripServer = new TripServer(placesProvider, userPlaceStorage);
         FavouritesService favouritesService = new FavouritesService(favouriteRepository);
+        TripPlanService tripPlanService = new TripPlanService(tripPlanRepository);
 
-        return new BotLogic(cityServer, tripServer, favouritesService, new OpenMeteoWeather());
+
+        return new BotLogic(cityServer, tripServer, favouritesService, tripPlanService, new OpenMeteoWeather());
     }
 }
