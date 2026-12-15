@@ -77,7 +77,7 @@ public class PagingTest {
         DialogResponse response = handler.handle("tag:cafe", session);
 
         Assertions.assertEquals("""
-                Места, где можно вкусно покушать:
+                🍲 Места, где можно вкусно покушать:
                 
                 1) Кафе 1, ул. Ленина, 1
                 
@@ -90,7 +90,8 @@ public class PagingTest {
                 5) Кафе 5, ул. Ленина, 5
                 
                 Страница 1 из 2""", response.getAnswer());
-        Assertions.assertEquals(List.of("page:tag:cafe:1", "com:add_favourites", "com:add_place", "cat:back"),
+        Assertions.assertEquals(List.of("page:tag:cafe:1", "com:add_place",
+                        "com:add_planned_place_in_tag_state", "com:add_favourites", "cat:back"),
                 callbacks(response));
         Assertions.assertEquals(List.of(new Button("↩ К тегам", "cat:back")), response.getListOfCommands().getLast());
         Assertions.assertEquals(DialogState.IN_TAG_FOOD, session.getState());
@@ -105,14 +106,15 @@ public class PagingTest {
         DialogResponse response = handler.handle("page:tag:cafe:1", session);
 
         Assertions.assertEquals("""
-                Места, где можно вкусно покушать:
+                🍲 Места, где можно вкусно покушать:
                 
                 6) Кафе 6, ул. Московская, 6
                 
                 7) Кафе 7, ул. 8 марта, 8
                 
                 Страница 2 из 2""", response.getAnswer());
-        Assertions.assertEquals(List.of("page:tag:cafe:0", "com:add_favourites", "com:add_place", "cat:back"),
+        Assertions.assertEquals(List.of("page:tag:cafe:0", "com:add_place",
+                        "com:add_planned_place_in_tag_state", "com:add_favourites", "cat:back"),
                 callbacks(response));
         Assertions.assertEquals(List.of(new Button("↩ К тегам", "cat:back")), response.getListOfCommands().getLast());
     }

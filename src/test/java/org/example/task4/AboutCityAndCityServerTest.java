@@ -96,7 +96,7 @@ public class AboutCityAndCityServerTest {
     void TestNotTitleCity() {
         DialogResponse response = handler.handle("ВУЗ", session);
 
-        Assertions.assertEquals("Я не нашёл такой город. Проверьте название и попробуйте ещё раз.", response.getAnswer());
+        Assertions.assertEquals("Ошибка при поиске города: Это не город", response.getAnswer());
         Assertions.assertFalse(response.hasButtons());
     }
 
@@ -115,8 +115,8 @@ public class AboutCityAndCityServerTest {
                 .toList();
 
         Assertions.assertEquals("📍 Москва → Меню города\n\nС чего начнём подготовку к поездке?", response.getAnswer());
-        Assertions.assertEquals(List.of("cat:food", "cat:culture", "cat:attractions", "cat:weather",
-                "cat:about_city", "cat:favourites", "cat:back"), callbacks);
+        Assertions.assertEquals(List.of("cat:food", "cat:culture", "cat:attractions", "cat:about_city",
+                "cat:weather", "cat:trip_plan", "cat:favourites", "cat:back"), callbacks);
     }
 
     /**
