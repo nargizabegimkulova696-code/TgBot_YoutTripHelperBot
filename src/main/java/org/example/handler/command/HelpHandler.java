@@ -3,7 +3,6 @@ package org.example.handler.command;
 import org.example.handler.ButtonHandler;
 import org.example.response.DialogResponse;
 import org.example.session.BotSession;
-import org.example.session.DialogState;
 
 /**
  * Команда /help: показывает список команд и возвращает к выбору города
@@ -13,19 +12,20 @@ public class HelpHandler implements ButtonHandler {
      * Сообщение со списком команд
      */
     private static final String HELP_MESSAGE = """
-            Я бот — помощник в путешествиях
+            🧭 Как пользоваться ботом
+            
+            Выберите город, и я помогу найти интересное место, спланировать прогулку и узнать погоду.
+            Понравившиеся места можно сохранить в избранное.
             
             /start - начало работы
-            /help - показать все доступные команды
+            /favourites — открыть избранное
+            /help — показать вспомогательное сообщение
             
-            Доступные команды после выбора города:
-            about_city - краткая сводка о городе
-            weather - погода в городе
-            back - вернуться к списку команд""";
+            Куда хотите отправиться? Напишите название города.""";
 
     @Override
     public DialogResponse execute(BotSession session) {
-        session.setState(DialogState.WAITING_FOR_CITY);
+        session.requestCity();
         return new DialogResponse(HELP_MESSAGE);
     }
 }

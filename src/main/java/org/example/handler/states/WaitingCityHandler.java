@@ -1,20 +1,24 @@
 package org.example.handler.states;
 
-import org.example.CityServer;
+import org.apache.commons.lang3.StringUtils;
 import org.example.handler.StateHandler;
 import org.example.response.DialogResponse;
+import org.example.response.GuideText;
 import org.example.response.KeyboardFactory;
+import org.example.server.CityServer;
+import org.example.server.StateService;
 import org.example.session.BotSession;
-import org.example.session.DialogState;
+
+import java.io.IOException;
 
 /**
  * Состояние WAITING_FOR_CITY: пользователь вводит название города
  */
 public class WaitingCityHandler implements StateHandler {
     /**
-     * Ответ, если город не найден
+     * Тексты для взаимодействия бота с пользователем
      */
-    private static final String NOT_FOUND_CITY = "Информации о городе не найдено";
+    private final GuideText guideText = new GuideText();
 
     /**
      * Доступ к каталогу городов
@@ -22,9 +26,19 @@ public class WaitingCityHandler implements StateHandler {
     private final CityServer server;
 
     /**
+     * Сервис для смены состояния сессии
+     */
+    private final StateService serviceState = new StateService();
+
+    /**
      * Кнопки с категориями
      */
     private final KeyboardFactory keyboard = new KeyboardFactory();
+
+    /**
+     * Сообщение пользователю при ошибке от API WIKI
+     */
+    private static final String API_ERROR = "Ошибка при поиске города: ";
 
     /**
      * Создание от сервера WaitingCityHandler
@@ -35,13 +49,15 @@ public class WaitingCityHandler implements StateHandler {
 
     @Override
     public DialogResponse handle(String text, BotSession session) {
-        String city = server.findCityByName(text);
-        if (city == null) {
-            return new DialogResponse(NOT_FOUND_CITY);
+        try {
+            String city = server.findCityByName(text);
+            if (StringUtils.isBlank(city)) {
+                return new DialogResponse(guideText.cityNotFound());
+            }
+            session.selectCity(city);
+            return new DialogResponse(guideText.cityMenu(city), keyboard.build(session.getState()));
+        } catch (IOException e) {
+            return new DialogResponse(API_ERROR + e.getMessage());
         }
-        session.setState(DialogState.CITY_SELECTED);
-        session.setCity(city);
-        return new DialogResponse("Выберете категорию для города " + city + ":",
-                keyboard.build(session.getState()));
     }
 }
