@@ -149,7 +149,7 @@ public class AddPlaceTest {
         Assertions.assertEquals("""
                 Место успешно добавлено в список
                 
-                Места, где можно вкусно покушать:
+                🍲 Места, где можно вкусно покушать:
                 
                 1) Французский пекарь, ул. Ленина, 1
                 
@@ -163,7 +163,8 @@ public class AddPlaceTest {
                 
                 Страница 1 из 1""", response.getAnswer());
         Assertions.assertEquals(DialogState.IN_TAG_FOOD, session.getState());
-        Assertions.assertEquals(List.of("com:add_favourites", "com:add_place", "com:edit_place", "com:delete_place",
+        Assertions.assertEquals(List.of("com:add_place", "com:edit_place", "com:delete_place",
+                "com:add_planned_place_in_tag_state", "com:add_favourites",
                 "cat:back"), callbacks(response));
     }
 
@@ -180,7 +181,7 @@ public class AddPlaceTest {
         Assertions.assertEquals("""
                 Место не добавлено в список
                 
-                Места, где можно вкусно покушать:
+                🍲 Места, где можно вкусно покушать:
                 
                 1) Французский пекарь, ул. Ленина, 1
                 
@@ -192,6 +193,7 @@ public class AddPlaceTest {
                 
                 Страница 1 из 1""", response.getAnswer());
         Assertions.assertEquals(DialogState.IN_TAG_FOOD, session.getState());
-        Assertions.assertEquals(List.of("com:add_favourites", "com:add_place", "cat:back"), callbacks(response));
+        Assertions.assertEquals(List.of("com:add_place", "com:add_planned_place_in_tag_state",
+                "com:add_favourites", "cat:back"), callbacks(response));
     }
 }

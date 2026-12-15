@@ -99,7 +99,7 @@ public class DeletePlaceTest {
         DialogResponse response = tagHandler.handle("tag:bakeries", session);
 
         Assertions.assertEquals("""
-                Места, где можно вкусно покушать:
+                🍲 Места, где можно вкусно покушать:
                 
                 1) Французский пекарь, ул. Ленина, 1
                 
@@ -110,8 +110,9 @@ public class DeletePlaceTest {
                 4) Дом Булочек, ул. Гагарина 10а 🥨
                 
                 Страница 1 из 1""", response.getAnswer());
-        Assertions.assertEquals(List.of("com:add_favourites", "com:add_place", "com:edit_place",
-                "com:delete_place", "cat:back"), callbacks(response));
+        Assertions.assertEquals(List.of("com:add_place", "com:edit_place",
+                "com:delete_place", "com:add_planned_place_in_tag_state",
+                "com:add_favourites", "cat:back"), callbacks(response));
         Assertions.assertEquals(DialogState.IN_TAG_FOOD, session.getState());
     }
 
@@ -145,7 +146,7 @@ public class DeletePlaceTest {
         Assertions.assertEquals("""
                 Место успешно удалено
                 
-                Места, где можно вкусно покушать:
+                🍲 Места, где можно вкусно покушать:
                 
                 1) Французский пекарь, ул. Ленина, 1
                 
@@ -155,7 +156,7 @@ public class DeletePlaceTest {
                 
                 Страница 1 из 1""", response.getAnswer());
 
-        Assertions.assertEquals(List.of("com:add_favourites", "com:add_place", "cat:back"), callbacks(response));
+        Assertions.assertEquals(List.of("com:add_place", "com:add_planned_place_in_tag_state", "com:add_favourites", "cat:back"), callbacks(response));
         Assertions.assertEquals(DialogState.IN_TAG_FOOD, session.getState());
     }
 
@@ -173,7 +174,7 @@ public class DeletePlaceTest {
         Assertions.assertEquals("""
                 Место не удалено
                 
-                Места, где можно вкусно покушать:
+                🍲 Места, где можно вкусно покушать:
                 
                 1) Французский пекарь, ул. Ленина, 1
                 
@@ -185,8 +186,8 @@ public class DeletePlaceTest {
                 
                 Страница 1 из 1""", response.getAnswer());
 
-        Assertions.assertEquals(List.of("com:add_favourites", "com:add_place", "com:edit_place",
-                "com:delete_place", "cat:back"), callbacks(response));
+        Assertions.assertEquals(List.of("com:add_place", "com:edit_place",
+                "com:delete_place", "com:add_planned_place_in_tag_state", "com:add_favourites", "cat:back"), callbacks(response));
         Assertions.assertEquals(DialogState.IN_TAG_FOOD, session.getState());
     }
 
@@ -212,7 +213,7 @@ public class DeletePlaceTest {
         Assertions.assertEquals("""
                 Место успешно удалено
                 
-                Места, где можно вкусно покушать:
+                🍲 Места, где можно вкусно покушать:
                 
                 1) Французский пекарь, ул. Ленина, 1
                 
@@ -226,8 +227,9 @@ public class DeletePlaceTest {
                 
                 Страница 1 из 1""", response.getAnswer());
 
-        Assertions.assertEquals(List.of("com:add_favourites", "com:add_place", "com:edit_place",
-                "com:delete_place", "cat:back"), callbacks(response));
+        Assertions.assertEquals(List.of("com:add_place", "com:edit_place",
+                "com:delete_place", "com:add_planned_place_in_tag_state",
+                "com:add_favourites", "cat:back"), callbacks(response));
         Assertions.assertEquals(DialogState.IN_TAG_FOOD, session.getState());
     }
 }

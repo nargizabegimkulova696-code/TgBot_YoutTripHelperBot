@@ -9,9 +9,11 @@ import org.example.response.Button;
 import org.example.response.DialogResponse;
 import org.example.server.CityServer;
 import org.example.server.FavouritesService;
+import org.example.server.TripPlanService;
 import org.example.server.TripServer;
 import org.example.task4.FakeStorage;
 import org.example.task5.FakeFavouriteStorage;
+import org.example.task6.FakeTripPlanStorage;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
@@ -79,10 +81,11 @@ class BotLogicTest {
      */
     private final List<List<Button>> citySelectedButtons = List.of(
             List.of(new Button("🍴 Где поесть", "cat:food"),
-                    new Button("🏛 Что посмотреть", "cat:culture")),
-            List.of(new Button("🎡 Чем заняться", "cat:attractions"),
-                    new Button("🌤 Погода", "cat:weather")),
+                    new Button("🏛 Что посмотреть", "cat:culture"),
+                    new Button("🎡 Чем заняться", "cat:attractions")),
             List.of(new Button("📖 О городе", "cat:about_city"),
+                    new Button("🌤 Погода", "cat:weather")),
+            List.of(new Button("🗓️ Планы путешествий", "cat:trip_plan"),
                     new Button("⭐ Избранное", "cat:favourites")),
             List.of(new Button("↩ Сменить город", "cat:back")));
 
@@ -139,6 +142,7 @@ class BotLogicTest {
             };
             server = new CityServer(api, catalog);
             logic = new BotLogic(server, tripServer, new FavouritesService(new FakeFavouriteStorage()),
+                    new TripPlanService(new FakeTripPlanStorage()),
                     (city, from, to) -> List.of());
         }
     }
@@ -164,7 +168,7 @@ class BotLogicTest {
     void testUnknownCityShowsNotFound() {
         DialogResponse response = logic.makeMessage("Томск", CHAT_ID);
 
-        Assertions.assertEquals("Я не нашёл такой город. Проверьте название и попробуйте ещё раз.", response.getAnswer());
+        Assertions.assertEquals("Ошибка при поиске города: Город не найден", response.getAnswer());
         Assertions.assertFalse(response.hasButtons());
     }
 
@@ -326,7 +330,8 @@ class BotLogicTest {
                 List.of(new WeatherProvider.Day(day, -1.0, 7.0, "дождь"));
 
         BotLogic logicWithForecast = new BotLogic(server, tripServer,
-                new FavouritesService(new FakeFavouriteStorage()), provider);
+                new FavouritesService(new FakeFavouriteStorage()),
+                new TripPlanService(new FakeTripPlanStorage()), provider);
         logicWithForecast.makeMessage("Москва", CHAT_ID);
         DialogResponse prompt = logicWithForecast.makeMessage("cat:weather", CHAT_ID);
         Assertions.assertEquals("📍 Москва → Погода\n\nНа какие даты посмотреть прогноз?\n"
@@ -351,7 +356,9 @@ class BotLogicTest {
         };
 
         BotLogic logicWithoutWeather = new BotLogic(server, tripServer,
-                new FavouritesService(new FakeFavouriteStorage()), brokenProvider);
+                new FavouritesService(new FakeFavouriteStorage()),
+                new TripPlanService(new FakeTripPlanStorage()),
+                brokenProvider);
         logicWithoutWeather.makeMessage("Москва", CHAT_ID);
         logicWithoutWeather.makeMessage("cat:weather", CHAT_ID);
 

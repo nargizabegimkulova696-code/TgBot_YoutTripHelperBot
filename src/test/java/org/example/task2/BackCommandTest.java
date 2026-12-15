@@ -2,10 +2,18 @@ package org.example.task2;
 
 import org.example.command.Back;
 
+import org.example.command.city.City;
+import org.example.handler.states.TagHandler;
+import org.example.server.CityServer;
 import org.example.server.TripPlanService;
+import org.example.server.TripServer;
 import org.example.session.BotSession;
 import org.example.session.DialogState;
 
+import org.example.task4.FakeStorage;
+import org.example.task5.fakeProviders.FakeCityProvider;
+import org.example.task5.fakeProviders.FakePlacesProvider;
+import org.example.task6.FakeTripPlanStorage;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
@@ -21,7 +29,12 @@ public class BackCommandTest {
     /**
      * Инициализация back
      */
-    Back back = new Back(new TripPlanService());
+    Back back = new Back(new TripPlanService(new FakeTripPlanStorage()),
+            new TagHandler(new TripServer(new FakePlacesProvider(), new FakeStorage())),
+            new CityServer(new FakeCityProvider(), (city) -> {
+                return new City("", "", "",
+                        "", "", "", "");
+            }));
 
     /**
      * Тестирование команды на корректное возвращение из начало диалога в начало диалога
